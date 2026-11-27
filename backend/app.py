@@ -47,6 +47,9 @@ app = FastAPI(
 
 # Dynamic CORS configuration supporting local dev and production hosting
 cors_origins = set(settings.cors_origins_list)
+for env_origin in (os.getenv("APP_URL"), os.getenv("SITE_URL")):
+    if env_origin:
+        cors_origins.add(env_origin.rstrip("/"))
 cors_origins.update([
     "http://localhost:5173",
     "http://localhost:8000",
@@ -55,10 +58,11 @@ cors_origins.update([
     "https://samachar-news-2026.web.app",
     "https://samachar-news-2026.firebaseapp.com",
 ])
-if "*" in cors_origins:
+if "*" in cors_origins and settings.ENVIRONMENT.lower() != "production":
     allowed_origins = ["*"]
     origin_regex = None
 else:
+    cors_origins.discard("*")
     allowed_origins = list(cors_origins)
     origin_regex = r"https?://(localhost|127\.0\.0\.1)(:\d+)?"
 
