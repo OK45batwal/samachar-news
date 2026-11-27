@@ -1,15 +1,15 @@
 # 📰 Samachar — Autonomous Truth-First News Intelligence Network
 
-[![Tests & Build](https://img.shields.io/badge/tests-19%20passed%20%7C%2014%20pages%20verified-00F59B?style=for-the-badge&logo=pytest&logoColor=black)](https://github.com/OK45batwal/samachar-news)
+[![Tests & Build](https://img.shields.io/badge/tests-25%20passed%20%7C%2015%20pages%20verified-00F59B?style=for-the-badge&logo=pytest&logoColor=black)](https://github.com/OK45batwal/samachar-news)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Firebase Hosting](https://img.shields.io/badge/Firebase%20Hosting-Deployed%20Live-FFA611?style=for-the-badge&logo=firebase&logoColor=black)](https://samachar-news-2026.web.app)
+[![Antideploy](https://img.shields.io/badge/Antideploy-Live-00F59B?style=for-the-badge&logo=rocket&logoColor=black)](https://samachar-news.antideploy.app)
 [![Vite](https://img.shields.io/badge/Vite-6.4+-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
 [![Python 3.14](https://img.shields.io/badge/Python-3.14+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Security Hardened](https://img.shields.io/badge/Security-Audit%20Hardened-00F59B?style=for-the-badge&logo=shield&logoColor=black)](https://github.com/OK45batwal/samachar-news)
 
 **Samachar** is an autonomous news intelligence network engineered to restore factual clarity to digital journalism. It continuously ingests and triangulates real-time dispatches from **25+ accredited international wire services** (Reuters, BBC, Associated Press, The Hindu, Nature Journal, TechCrunch, Bloomberg, Deutsche Welle), strips sensationalist hyperbole, decomposes complex articles into atomic verifiable claims, and computes transparent **0–100% Truth Scorecards**.
 
-🌐 **Live Deployment**: **[https://samachar-news-2026.web.app](https://samachar-news-2026.web.app)**  
+🌐 **Live Deployment**: **[https://samachar-news.antideploy.app](https://samachar-news.antideploy.app)**  
 📦 **Repository Remote**: **[https://github.com/OK45batwal/samachar-news](https://github.com/OK45batwal/samachar-news)**
 
 ---
@@ -25,10 +25,10 @@
 ### 2. 🛡️ Enterprise Security & Hardened Architecture
 - **Environment-Enforced Secret Validation**: Strict Pydantic startup validator preventing production boot if `SECRET_KEY` is missing or uses insecure defaults (`ENVIRONMENT=production`).
 - **Database-Backed Token Revocation**: Revoked JWT tokens persist across server restarts in the `revoked_tokens` database table with sub-millisecond in-memory cache lookups.
-- **Persistent Database OTP Verification**: Registration OTPs are stored with strict expiration timestamps in `email_otps`, eliminating memory leaks and cross-worker race conditions. Zero OTP leaks in API responses.
+- **Persistent Database OTP Verification**: Registration OTPs are stored with strict expiration timestamps in `email_otps` and dispatched via the Antideploy Resend relay (`RESEND_API_KEY`) or SMTP fallback, with zero client-side OTP bypasses or API response leaks.
 - **Production Auth Protection**: Strict separation between local developer simulation and production deployments, preventing client-side auth forgery.
-- **SQL LIKE Wildcard Injection Defense**: Search inputs are sanitized via `_escape_like()` escaping `%`, `_`, and `\` before querying SQLite/PostgreSQL.
-- **Write-Amplification Mitigation**: Database rate-limiter table cleanup is throttled to once per minute, eliminating SQLite locking overhead.
+- **SQL LIKE Wildcard Injection Defense**: Search inputs are sanitized via `_escape_like()` escaping `%`, `_`, and `\` before querying PostgreSQL/SQLite.
+- **Bounded In-Memory Rate Limiter**: Sliding-window rate limiter (`backend/services/rate_limit.py`) prevents per-request database write amplification.
 - **Military-Grade Security Headers**: Strict HSTS (`max-age=31536000`), `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, and `Permissions-Policy`.
 
 ### 3. 🎨 Minimalist Editorial Obsidian UI/UX
@@ -51,34 +51,29 @@ graph TB
         FactCheckEngine --> DatasetExport["frontend/assets/data/news.json<br/>(150+ Verified Stories)"]
     end
 
-    subgraph CDN ["Distribution Layer (Firebase Edge CDN)"]
-        DatasetExport --> FirebaseHosting["Firebase Global CDN<br/>samachar-news-2026.web.app"]
-        HTMLPages["14 Harmonized Pages<br/>(home, factcheck, article, etc.)"] --> FirebaseHosting
+    subgraph Hosting ["Antideploy Full-Stack Container (samachar-news.antideploy.app)"]
+        DatasetExport --> StaticAssets["Vite-Built Frontend (15 Pages)<br/>Same-Origin /assets, /rss.xml, /sitemap.xml"]
+        FastAPI["FastAPI REST Services (:8000)<br/>backend/app.py"]
     end
 
     subgraph Client ["Client Browser Runtime"]
-        FirebaseHosting --> BrowserApp["Samachar Web App (Vanilla JS + Modern CSS)"]
+        StaticAssets --> BrowserApp["Samachar Web App (Vanilla JS + Modern CSS)"]
         BrowserApp --> MemCache["3-Min In-Memory Cache<br/>(fetchNewsData)"]
         BrowserApp --> LocalStore["Local Archive & Token Session"]
         BrowserApp --> SearchPalette["Instant ⌘K Command Palette"]
     end
 
-    subgraph Backend ["FastAPI REST API (:8000)"]
-        FastAPI["FastAPI REST Services<br/>backend/app.py"]
-        RateLimiter["Throttled Rate Limiter<br/>(backend/services/rate_limit.py)"]
-        AuthGuards["JWT Auth & Security Guards<br/>(backend/auth/auth.py)"]
-        DB[(Database: SQLite / PostgreSQL)]
-        
-        FastAPI --> RateLimiter
-        FastAPI --> AuthGuards
-        AuthGuards --> DB
+    subgraph Backend ["FastAPI & Data Services"]
+        FastAPI --> RateLimiter["In-Memory Sliding-Window Rate Limiter<br/>(backend/services/rate_limit.py)"]
+        FastAPI --> AuthGuards["JWT Auth & Security Guards<br/>(backend/auth/auth.py)"]
+        FastAPI --> EmailRelay["Antideploy Resend Relay / SMTP<br/>(backend/services/email_service.py)"]
+        AuthGuards --> DB[(PostgreSQL via asyncpg / SQLite)]
         DB --- T1["articles (indexed)"]
         DB --- T2["revoked_tokens"]
         DB --- T3["email_otps"]
-        DB --- T4["rate_limits"]
     end
 
-    BrowserApp -.->|Local Dev & Authenticated Actions| FastAPI
+    BrowserApp -->|Same-Origin API & Auth| FastAPI
 ```
 
 ---
@@ -148,7 +143,7 @@ The administrator is only created when both values are provided (see `.env.examp
 
 ## 🧪 Verification & Test Suite
 
-Run the entire end-to-end verification pipeline (UI structure audit, 19 pytest backend unit/integration tests, and Vite production bundle):
+Run the entire end-to-end verification pipeline (UI structure audit, 25 pytest backend unit/integration tests, and Vite production bundle):
 
 ```bash
 npm test
@@ -156,10 +151,10 @@ npm test
 
 ### Individual Validation Commands
 ```bash
-# 1. Run all 19 backend unit & integration tests
+# 1. Run all 25 backend unit & integration tests
 .venv/bin/pytest tests/ -v
 
-# 2. Run UI/UX structure & link audit across all 14 HTML pages
+# 2. Run UI/UX structure & link audit across all 15 HTML pages
 npm run audit:ui
 
 # 3. Test Vite production bundle compilation
@@ -240,26 +235,19 @@ samachar-news/
 
 ---
 
-## 🚢 Deployment Workflow
+## 🚢 Deployment Workflow (Antideploy)
 
-To deploy updates to Firebase Hosting:
+This project is hosted as a unified full-stack container on **Antideploy** ([https://samachar-news.antideploy.app](https://samachar-news.antideploy.app)) using [`Dockerfile`](Dockerfile) and [`.antideploy.json`](.antideploy.json):
+
+- **Database**: Managed PostgreSQL (`DATABASE_URL`, normalized to `postgresql+asyncpg://` in `backend/database/__init__.py`).
+- **Transactional Email**: Antideploy Resend relay (`RESEND_API_KEY`, `RESEND_API_URL`, `EMAIL_FROM`) for 6-digit registration OTPs and password resets.
+- **Secrets & Runtime**: `SECRET_KEY` and `APP_URL`/`SITE_URL` are injected automatically by Antideploy in production.
+- **Scheduled Ingestion**: `POST /api/admin/trigger-ingestion` accepts `CRON_SECRET` (`X-Cron-Secret` or `Authorization: Bearer <secret>`) for Antideploy Cron jobs.
 
 ```bash
-# 1. Ensure all tests pass and compile production bundle
+# Run full local verification before deploying
 npm test
-
-# 2. Deploy to Firebase Edge CDN
-npx firebase-tools deploy --only hosting
 ```
-
-The API runs separately on Railway (`backend/Dockerfile`, SQLite on the `/data` volume):
-
-```bash
-railway up
-railway domain
-```
-
-Production points at it through `frontend/assets/js/env.js`. The service needs `SECRET_KEY`, `DATABASE_URL`, `CORS_ORIGINS`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` set in Railway. Password-reset emails additionally require the `SMTP_*` variables; without them the API only logs the message.
 
 ---
 
