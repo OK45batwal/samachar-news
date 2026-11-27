@@ -286,21 +286,19 @@
       let sentViaBackend = false;
 
       // 1. Dispatch through Backend Python Service
-      if (apiBase || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-        const url = (apiBase || 'http://localhost:8000') + '/api/auth/send-auth-otp';
-        try {
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, name }),
-            signal: AbortSignal.timeout(4000)
-          });
-          if (resp.ok) {
-            sentViaBackend = true;
-            console.log('Backend OTP service successfully dispatched code to inbox');
-          }
-        } catch (_) {}
-      }
+      const url = `${apiBase}/api/auth/send-auth-otp`;
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, name }),
+          signal: AbortSignal.timeout(4000)
+        });
+        if (resp.ok) {
+          sentViaBackend = true;
+          console.log('Backend OTP service successfully dispatched code to inbox');
+        }
+      } catch (_) {}
 
       // 2. Client-side fallback if backend unavailable
       if (!sentViaBackend) {
@@ -480,24 +478,22 @@
         let backendError = null;
 
         // Try backend verification first
-        if (apiBase || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-          const url = (apiBase || 'http://localhost:8000') + '/api/auth/verify-auth-otp';
-          try {
-            const resp = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: pendingRegistration.email, otp: enteredOtp }),
-              signal: AbortSignal.timeout(5000)
-            });
-            const data = await resp.json().catch(() => ({}));
-            if (resp.ok) {
-              backendVerified = true;
-            } else {
-              backendError = data.detail || 'Invalid OTP code. Please check your email.';
-            }
-          } catch (netErr) {
-            console.warn('Backend verification unreachable, fallback to local validation:', netErr);
+        const verifyUrl = `${apiBase}/api/auth/verify-auth-otp`;
+        try {
+          const resp = await fetch(verifyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: pendingRegistration.email, otp: enteredOtp }),
+            signal: AbortSignal.timeout(5000)
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok) {
+            backendVerified = true;
+          } else {
+            backendError = data.detail || 'Invalid OTP code. Please check your email.';
           }
+        } catch (netErr) {
+          console.warn('Backend verification unreachable, fallback to local validation:', netErr);
         }
 
         if (backendError) {
@@ -524,10 +520,7 @@
 
         try {
           const { fullName, email, password } = pendingRegistration;
-          const regBase = apiBase || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:8000' : '');
-          if (!regBase) {
-            throw new Error('Registration service is unavailable. Please try again later.');
-          }
+          const regBase = apiBase;
 
           const regRes = await fetch(regBase + '/api/auth/register', {
             method: 'POST',

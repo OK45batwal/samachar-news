@@ -1,4 +1,5 @@
 import asyncio
+import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -9,7 +10,26 @@ logger = logging.getLogger("samachar.email")
 
 
 def _send_smtp_email_sync(to_email: str, subject: str, html_content: str, text_content: str) -> bool:
-    """Synchronous worker that connects to SMTP server and sends the message."""
+    """Synchronous worker that sends email via Resend relay (if configured) or SMTP."""
+    resend_key = os.getenv("RESEND_API_KEY")
+    if resend_key:
+        try:
+            import resend
+            resend.api_key = resend_key
+            from_addr = os.getenv("EMAIL_FROM") or f"{settings.SMTP_FROM_NAME} <{settings.SMTP_FROM_EMAIL}>"
+            resend.Emails.send({
+                "from": from_addr,
+                "to": [to_email],
+                "subject": subject,
+                "html": html_content,
+                "text": text_content,
+            })
+            logger.info(f"✅ Email delivered via Resend relay to {to_email}")
+            return True
+        except Exception as e:
+            logger.error(f"❌ Failed to deliver email via Resend to {to_email}: {e}")
+            return False
+
     if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
         logger.info(f"📧 [DEV / SIMULATION MODE] Verification email for {to_email}: {subject}")
         return True
@@ -107,7 +127,8 @@ https://samachar-news-2026.web.app
 async def send_password_reset_email(to_email: str, reset_token: str, user_name: str = "Reader") -> bool:
     """Dispatches a password reset link and token to the user asynchronously."""
     subject = "🔑 Reset Your Samachar Account Password"
-    reset_url = f"{settings.API_DOMAIN}/login.html?reset_token={reset_token}"
+    base_url = (os.getenv("APP_URL") or os.getenv("SITE_URL") or settings.API_DOMAIN).rstrip("/")
+    reset_url = f"{base_url}/login.html?reset_token={reset_token}"
 
     text_content = f"""
 Hello {user_name},
