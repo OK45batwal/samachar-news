@@ -83,7 +83,7 @@
   --ease-cinematic: cubic-bezier(0.4, 0, 0.1, 1);
   
   --transition-fast: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-smooth: 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-slow: 0.7s cubic-bezier(0.4, 0, 0.1, 1);
 }
@@ -100,7 +100,8 @@
 
   --text-primary: #F2EFE7;
   --text-secondary: #A6A39B;
-  --text-muted: #706D66;
+  --text-muted: #8C8880;
+  --on-accent: #050505;
 
   --border: rgba(242, 239, 231, 0.10);
   --border-light: rgba(242, 239, 231, 0.18);
@@ -125,7 +126,8 @@
 
   --text-primary: #151514;
   --text-secondary: #4D4A43;
-  --text-muted: #78746A;
+  --text-muted: #5E5A52;
+  --on-accent: #FFFFFF;
 
   --border: rgba(21, 21, 20, 0.14);
   --border-light: rgba(21, 21, 20, 0.24);
@@ -136,6 +138,22 @@
   --accent-glow: rgba(46, 107, 74, 0.10);
   --accent-dim: rgba(46, 107, 74, 0.06);
   --accent-border: rgba(46, 107, 74, 0.28);
+
+  --corroborated: #1E5F8A;
+  --corroborated-dim: rgba(30, 95, 138, 0.08);
+  --developing: #855500;
+  --developing-dim: rgba(133, 85, 0, 0.08);
+  --disputed: #A82424;
+  --disputed-dim: rgba(168, 36, 36, 0.08);
+  --danger: #A82424;
+
+  --chan-tech: #1E5F8A;
+  --chan-world: #1E5F8A;
+  --chan-india: #855500;
+  --chan-markets: #2E6B4A;
+  --chan-science: #5B4B8A;
+  --chan-health: #9E3B5C;
+  --chan-sports: #855500;
 
   --shadow-sm: none;
   --shadow-md: none;

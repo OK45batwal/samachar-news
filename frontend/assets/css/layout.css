@@ -808,7 +808,8 @@
   }
 
   #headerAuth a.btn {
-    padding: 5px 11px;
+    padding: 8px 14px;
+    min-height: 44px;
     font-size: 12px;
   }
 
@@ -847,13 +848,14 @@
 
   .category-nav-inner {
     padding: 6px 12px;
-    gap: 6px;
-    min-height: 42px;
+    gap: 8px;
+    min-height: 44px;
   }
 
   .category-nav-inner .category-link {
     font-size: 12px;
-    padding: 5px 12px;
+    padding: 8px 14px;
+    min-height: 44px;
     border-radius: 9999px;
     background: var(--bg-surface-2);
     border: 1px solid var(--border);
