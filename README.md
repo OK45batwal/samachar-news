@@ -67,13 +67,13 @@ graph TB
         FastAPI --> RateLimiter["In-Memory Sliding-Window Rate Limiter<br/>(backend/services/rate_limit.py)"]
         FastAPI --> AuthGuards["JWT Auth & Security Guards<br/>(backend/auth/auth.py)"]
         FastAPI --> EmailRelay["Antideploy Resend Relay / SMTP<br/>(backend/services/email_service.py)"]
-        AuthGuards --> DB[(PostgreSQL via asyncpg / SQLite)]
+        AuthGuards --> DB[("PostgreSQL via asyncpg / SQLite")]
         DB --- T1["articles (indexed)"]
         DB --- T2["revoked_tokens"]
         DB --- T3["email_otps"]
     end
 
-    BrowserApp -->|Same-Origin API & Auth| FastAPI
+    BrowserApp -->|"Same-Origin API & Auth"| FastAPI
 ```
 
 ---
