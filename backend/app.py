@@ -43,6 +43,7 @@ app = FastAPI(
     version=settings.APP_VERSION,
     description="Real-Time Fact-Checked News Intelligence Platform with Automated Claim Extraction & Corroboration Engine",
     lifespan=lifespan,
+    redirect_slashes=False,
 )
 
 # Dynamic CORS configuration supporting local dev and production hosting
@@ -55,8 +56,7 @@ cors_origins.update([
     "http://localhost:8000",
     "http://127.0.0.1:5173",
     "http://127.0.0.1:8000",
-    "https://samachar-news-2026.web.app",
-    "https://samachar-news-2026.firebaseapp.com",
+    "https://samachar-news.antideploy.app",
 ])
 if "*" in cors_origins and settings.ENVIRONMENT.lower() != "production":
     allowed_origins = ["*"]
@@ -142,6 +142,28 @@ if os.path.exists(frontend_dir):
                     return FileResponse(p)
                 return _page_handler
             app.add_api_route(f"/{page_name}", create_page_handler(page_file), methods=["GET"], include_in_schema=False)
+
+    root_static_files = {
+        "sw.js": "application/javascript",
+        "manifest.json": "application/manifest+json",
+        "robots.txt": "text/plain",
+        "sitemap.xml": "application/xml",
+        "sitemap-news.xml": "application/xml",
+        "rss.xml": "application/rss+xml",
+    }
+    for static_name, media_type in root_static_files.items():
+        static_file = os.path.join(frontend_dir, static_name)
+        if os.path.exists(static_file):
+            def create_static_handler(p, mt):
+                async def _static_handler():
+                    return FileResponse(p, media_type=mt)
+                return _static_handler
+            app.add_api_route(
+                f"/{static_name}",
+                create_static_handler(static_file, media_type),
+                methods=["GET"],
+                include_in_schema=False,
+            )
 
 
 @app.get("/")

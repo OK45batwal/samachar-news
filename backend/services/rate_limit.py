@@ -1,49 +1,49 @@
 import time
-from datetime import datetime, timedelta, timezone
+from collections import OrderedDict, deque
+from typing import Optional
+
 from fastapi import HTTPException, Request
-from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import settings
-from ..models.models import RateLimitEntry
 
 WINDOW_SECONDS = 60
-_LAST_CLEANUP_TS: float = 0.0
+MAX_KEYS = 10_000
+
+_BUCKETS: OrderedDict[str, deque[float]] = OrderedDict()
 
 
-async def check_rate_limit(key: str, db: AsyncSession) -> None:
-    """DB-backed sliding window rate limiter with throttled background cleanup."""
-    global _LAST_CLEANUP_TS
+def reset_rate_limits() -> None:
+    """Clear all in-memory rate limit buckets (primarily for testing)."""
+    _BUCKETS.clear()
+
+
+async def check_rate_limit(key: str, db: Optional[AsyncSession] = None) -> None:
+    """Bounded in-memory sliding-window rate limiter (avoids per-request DB writes)."""
+    del db  # Unused; kept for backwards compatibility with callers.
     limit = settings.RATE_LIMIT_PER_MINUTE
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-    cutoff = now - timedelta(seconds=WINDOW_SECONDS)
+    now = time.monotonic()
+    cutoff = now - WINDOW_SECONDS
 
-    try:
-        current_time = time.time()
-        if current_time - _LAST_CLEANUP_TS > 60:
-            await db.execute(delete(RateLimitEntry).where(RateLimitEntry.timestamp < cutoff))
-            _LAST_CLEANUP_TS = current_time
-
-        result = await db.execute(
-            select(RateLimitEntry).where(
-                RateLimitEntry.key == key,
-                RateLimitEntry.timestamp >= cutoff,
-            )
-        )
-        recent = result.scalars().all()
-
-        if len(recent) >= limit:
+    bucket = _BUCKETS.get(key)
+    if bucket is not None:
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            _BUCKETS.move_to_end(key)
             raise HTTPException(status_code=429, detail="Rate limit exceeded. Please try again later.")
+        bucket.append(now)
+        _BUCKETS.move_to_end(key)
+        return
 
-        db.add(RateLimitEntry(key=key, timestamp=now))
-        await db.commit()
-    except HTTPException:
-        raise
-    except Exception:
-        await db.rollback()
+    if len(_BUCKETS) >= MAX_KEYS:
+        # Evict oldest-accessed key to keep memory strictly bounded.
+        _BUCKETS.popitem(last=False)
+
+    _BUCKETS[key] = deque([now])
 
 
-async def rate_limit(request: Request, db: AsyncSession) -> None:
+async def rate_limit(request: Request, db: Optional[AsyncSession] = None) -> None:
     client_ip = request.client.host if request.client else "127.0.0.1"
     key = f"{client_ip}:{request.url.path}"
     await check_rate_limit(key, db)
