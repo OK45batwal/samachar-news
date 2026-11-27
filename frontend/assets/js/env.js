@@ -1,5 +1,13 @@
-// API origin. The backend serves the site too, so same-origin works everywhere except
-// the Firebase static host, which has no backend of its own.
-window.SAMACHAR_API_URL = /^(samachar-news-2026\.web\.app|samachar-news-2026\.firebaseapp\.com)$/.test(location.hostname)
-  ? 'https://samachar-api-production.up.railway.app'
-  : '';
+// API origin. The backend serves the site on the same origin in production.
+window.SAMACHAR_API_URL = '';
+
+window.getSamacharApiBase = function getSamacharApiBase() {
+  if (window.SAMACHAR_API_URL) return window.SAMACHAR_API_URL;
+  const stored = localStorage.getItem('samachar_api_url');
+  if (stored) return stored;
+  const isLocalDev =
+    window.location.port === '5173' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+  return isLocalDev ? 'http://localhost:8000' : '';
+};

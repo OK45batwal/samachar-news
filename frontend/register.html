@@ -16,14 +16,12 @@
   <title>Create Account (6-Digit OTP Verification) — Samachar Truth Intelligence</title>
   <meta name="description" content="Secure 6-digit email OTP verification for new reader account registration." />
   <meta name="google-site-verification" content="google37ad5f54b5d08314" />
-  <link rel="canonical" href="https://samachar-news-2026.web.app/register.html" />
+  <link rel="canonical" href="https://samachar-news.antideploy.app/register.html" />
   <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/icons/favicon.svg" />
   <link rel="stylesheet" href="/assets/css/variables.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/style.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/layout.css?v=12.0" />
-  <!-- EmailJS Browser SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
     const savedTheme = localStorage.getItem('samachar_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
@@ -38,6 +36,8 @@
     .otp-digit-box {
       width: 48px;
       height: 56px;
+      min-width: 44px;
+      min-height: 44px;
       font-family: var(--font-mono, monospace);
       font-size: 24px;
       font-weight: 800;
@@ -49,10 +49,22 @@
       outline: none;
       transition: all 0.2s ease;
     }
-    .otp-digit-box:focus {
+    .otp-digit-box:focus,
+    .otp-digit-box:focus-visible {
       border-color: var(--accent, #00F59B);
-      box-shadow: 0 0 0 3px rgba(0, 245, 155, 0.2);
+      box-shadow: 0 0 0 3px rgba(0, 245, 155, 0.25);
       transform: translateY(-2px);
+    }
+    .auth-touch-btn {
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-focus-control:focus-visible {
+      outline: 2px solid var(--accent, #00F59B);
+      outline-offset: 2px;
     }
   </style>
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
@@ -104,10 +116,10 @@
       <div class="auth-card-inner" style="width: 100%; max-width: 440px;">
         
         <div class="flex items-center justify-between mb-6">
-          <a href="index.html" class="text-xs text-secondary hover:text-primary flex items-center gap-1 font-semibold">
+          <a href="index.html" class="text-xs text-secondary hover:text-primary flex items-center gap-1 font-semibold auth-touch-btn auth-focus-control">
             &larr; Back to Home
           </a>
-          <button id="authThemeToggle" class="btn btn-icon btn-ghost" title="Toggle Theme">
+          <button id="authThemeToggle" type="button" class="btn btn-icon btn-ghost auth-touch-btn auth-focus-control" title="Toggle Theme" aria-label="Toggle color theme" aria-pressed="false">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
           </button>
         </div>
@@ -122,41 +134,43 @@
               <p class="text-xs text-secondary">A 6-digit OTP code will be sent to your email inbox</p>
             </div>
 
+            <div id="registerAlert" class="form-alert" role="alert" aria-live="polite" hidden></div>
+
             <form id="registerForm">
               <div class="form-group mb-3">
-                <label class="form-label">Full Name</label>
-                <input type="text" id="nameInput" class="input" placeholder="Your Full Name" required autocomplete="name" />
+                <label class="form-label" for="nameInput">Full Name</label>
+                <input type="text" id="nameInput" class="input auth-focus-control" style="min-height: 44px;" placeholder="Your Full Name" required autocomplete="name" />
               </div>
 
               <div class="form-group mb-3">
-                <label class="form-label">Email Address</label>
-                <input type="email" id="emailInput" class="input" placeholder="name@domain.com" required autocomplete="email" />
+                <label class="form-label" for="emailInput">Email Address</label>
+                <input type="email" id="emailInput" class="input auth-focus-control" style="min-height: 44px;" placeholder="name@domain.com" required autocomplete="email" autocapitalize="none" spellcheck="false" />
               </div>
 
               <div class="form-group mb-4">
-                <label class="form-label">Password</label>
+                <label class="form-label" for="passwordInput">Password</label>
                 <div style="position: relative;">
-                  <input type="password" id="passwordInput" class="input" placeholder="Min. 6 characters" minlength="6" required autocomplete="new-password" />
-                  <button type="button" id="togglePasswordBtn" class="btn btn-ghost btn-sm" style="position: absolute; right: 4px; top: 4px; padding: 4px 8px;" title="Show Password">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <input type="password" id="passwordInput" class="input auth-focus-control" style="min-height: 44px; padding-right: 48px;" placeholder="Min. 6 characters" minlength="6" required autocomplete="new-password" />
+                  <button type="button" id="togglePasswordBtn" class="btn btn-ghost btn-sm auth-touch-btn auth-focus-control" style="position: absolute; right: 2px; top: 50%; transform: translateY(-50%); padding: 0 10px;" title="Show password" aria-label="Show password" aria-pressed="false">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   </button>
                 </div>
               </div>
 
-              <div class="flex items-start gap-2 mb-4 text-xs text-secondary">
-                <input type="checkbox" id="agreeTermsCheckbox" required checked style="margin-top: 3px;" />
-                <label for="agreeTermsCheckbox">
-                  I agree to the <a href="terms.html" class="text-accent font-semibold hover:underline" target="_blank">Terms of Service</a> and <a href="privacy.html" class="text-accent font-semibold hover:underline" target="_blank">Privacy Policy</a>.
+              <div class="flex items-center gap-3 mb-4 text-xs text-secondary" style="min-height: 44px;">
+                <input type="checkbox" id="agreeTermsCheckbox" class="auth-focus-control" required checked style="width: 20px; height: 20px; flex-shrink: 0; cursor: pointer;" />
+                <label for="agreeTermsCheckbox" style="cursor: pointer; line-height: 1.5;">
+                  I agree to the <a href="terms.html" class="text-accent font-semibold hover:underline auth-focus-control" target="_blank">Terms of Service</a> and <a href="privacy.html" class="text-accent font-semibold hover:underline auth-focus-control" target="_blank">Privacy Policy</a>.
                 </label>
               </div>
 
-              <button type="submit" id="submitBtn" class="btn btn-primary w-full mb-4" style="padding: 12px; font-weight: 600; cursor: pointer;">
+              <button type="submit" id="submitBtn" class="btn btn-primary w-full mb-4 auth-touch-btn auth-focus-control" style="padding: 12px; font-weight: 600; cursor: pointer;">
                 Send 6-Digit OTP to Email &rarr;
               </button>
             </form>
 
             <div class="text-center text-xs text-secondary pt-4 border-top mt-4">
-              Already have an account? <a href="login.html" class="text-accent font-semibold hover:underline">Sign in &rarr;</a>
+              Already have an account? <a href="login.html" class="text-accent font-semibold hover:underline auth-focus-control">Sign in &rarr;</a>
             </div>
           </div>
 
@@ -182,25 +196,25 @@
                 <label class="form-label" style="text-align: center; font-size: 12px; margin-bottom: 6px;">Type 6-Digit Verification PIN</label>
                 
                 <!-- 6 Segmented PIN Digit Boxes with Auto-Advance & Paste Support -->
-                <div class="otp-digit-group" id="otpBoxContainer">
-                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box" data-index="0" autofocus />
-                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box" data-index="1" />
-                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box" data-index="2" />
-                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box" data-index="3" />
-                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box" data-index="4" />
-                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box" data-index="5" />
+                <div class="otp-digit-group" id="otpBoxContainer" role="group" aria-label="6-digit verification code">
+                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box auth-focus-control" data-index="0" aria-label="OTP digit 1 of 6" autofocus />
+                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box auth-focus-control" data-index="1" aria-label="OTP digit 2 of 6" />
+                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box auth-focus-control" data-index="2" aria-label="OTP digit 3 of 6" />
+                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box auth-focus-control" data-index="3" aria-label="OTP digit 4 of 6" />
+                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box auth-focus-control" data-index="4" aria-label="OTP digit 5 of 6" />
+                  <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit-box auth-focus-control" data-index="5" aria-label="OTP digit 6 of 6" />
                 </div>
 
-                <div id="otpErrorMessage" class="text-xs text-danger mt-1 mb-3" style="display: none; font-weight: 600;"></div>
+                <div id="otpErrorMessage" class="text-xs text-danger mt-1 mb-3" role="alert" aria-live="polite" style="display: none; font-weight: 600;"></div>
               </div>
 
-              <button type="submit" id="verifyOtpBtn" class="btn btn-primary w-full mb-3" style="padding: 14px; font-weight: 700; font-size: 15px; cursor: pointer;">
+              <button type="submit" id="verifyOtpBtn" class="btn btn-primary w-full mb-3 auth-touch-btn auth-focus-control" style="padding: 14px; font-weight: 700; font-size: 15px; cursor: pointer;">
                 Verify OTP & Activate Account &rarr;
               </button>
 
-              <div class="flex items-center justify-between text-xs text-secondary pt-2">
-                <button type="button" id="resendOtpBtn" onclick="handleResendOtp()" class="btn btn-ghost btn-sm" style="padding: 0; background: none; border: none; cursor: pointer; color: var(--accent);">Resend OTP</button>
-                <button type="button" onclick="backToRegisterStage1()" class="btn btn-ghost btn-sm" style="padding: 0; background: none; border: none; cursor: pointer;">&larr; Change Details</button>
+              <div class="flex items-center justify-between text-xs text-secondary pt-2" style="gap: 8px;">
+                <button type="button" id="resendOtpBtn" onclick="handleResendOtp()" class="btn btn-ghost btn-sm auth-touch-btn auth-focus-control" style="padding: 0 12px; background: none; border: none; cursor: pointer; color: var(--accent);">Resend OTP</button>
+                <button type="button" id="backToStage1Btn" onclick="backToRegisterStage1()" class="btn btn-ghost btn-sm auth-touch-btn auth-focus-control" style="padding: 0 12px; background: none; border: none; cursor: pointer;">&larr; Change Details</button>
               </div>
             </form>
           </div>
@@ -214,17 +228,9 @@
 
   <div id="toastContainer" class="toast-container"></div>
 
-  <script src="/assets/js/env.js?v=1"></script>
+  <script src="/assets/js/env.js?v=2"></script>
   <script>
-    // ==========================================
-    // EmailJS Configuration (Live Production Keys)
-    // ==========================================
-    const EMAILJS_PUBLIC_KEY = 'LkI4WzLWHIEsvYG_Z';
-    const EMAILJS_SERVICE_ID = 'service_uu7rg9e';
-    const EMAILJS_TEMPLATE_ID = 'template_9lhli7i';
-
     let pendingRegistration = null;
-    let generatedOtpSecret = '';
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
@@ -239,6 +245,14 @@
         toast.style.transform = 'translateY(10px)';
         setTimeout(() => toast.remove(), 250);
       }, 4000);
+    }
+
+    function setRegisterAlert(message, kind = 'error') {
+      const alertBox = document.getElementById('registerAlert');
+      if (!alertBox) return;
+      alertBox.textContent = message;
+      alertBox.dataset.kind = kind;
+      alertBox.hidden = !message;
     }
 
     function getSafeRedirectUrl(target) {
@@ -256,6 +270,7 @@
     function backToRegisterStage1() {
       document.getElementById('registerStage2').style.display = 'none';
       document.getElementById('registerStage1').style.display = 'block';
+      setRegisterAlert('');
     }
 
     function getEnteredOtp() {
@@ -271,78 +286,69 @@
       if (boxes[0]) boxes[0].focus();
     }
 
-    function getApiBase() {
-      if (window.SAMACHAR_API_URL) return window.SAMACHAR_API_URL;
-      const stored = localStorage.getItem('samachar_api_url');
-      if (stored) return stored;
-      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-        return 'http://localhost:8000';
-      }
-      return '';
+    async function readApiError(resp) {
+      const data = await resp.json().catch(() => null);
+      const detail = data && data.detail;
+      if (typeof detail === 'string') return detail;
+      if (Array.isArray(detail) && detail[0] && detail[0].msg) return detail[0].msg;
+      return null;
     }
 
     async function dispatchOtpToEmail(email, name) {
-      const apiBase = getApiBase();
-      let sentViaBackend = false;
-
-      // 1. Dispatch through Backend Python Service
+      const apiBase = window.getSamacharApiBase();
       const url = `${apiBase}/api/auth/send-auth-otp`;
+      let resp;
       try {
-        const resp = await fetch(url, {
+        resp = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ email, name }),
-          signal: AbortSignal.timeout(4000)
+          signal: AbortSignal.timeout(8000)
         });
-        if (resp.ok) {
-          sentViaBackend = true;
-          console.log('Backend OTP service successfully dispatched code to inbox');
-        }
-      } catch (_) {}
+      } catch (err) {
+        const timedOut = err && err.name === 'AbortError';
+        throw new Error(
+          timedOut
+            ? 'The verification service took too long to respond. Please try again.'
+            : 'Could not reach the verification service. Check your connection and try again.'
+        );
+      }
 
-      // 2. Client-side fallback if backend unavailable
-      if (!sentViaBackend) {
-        generatedOtpSecret = String(Math.floor(100000 + Math.random() * 900000));
-        sessionStorage.setItem('samachar_auth_otp_' + email, generatedOtpSecret);
-
-        if (typeof emailjs !== 'undefined') {
-          try {
-            emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-            const templateParams = {
-              to_email: email,
-              email: email,
-              user_email: email,
-              recipient_email: email,
-              to_name: name,
-              name: name,
-              user_name: name,
-              otp_code: generatedOtpSecret,
-              otp: generatedOtpSecret,
-              code: generatedOtpSecret,
-              passcode: generatedOtpSecret,
-              message: `Your Samachar 6-digit verification code is: ${generatedOtpSecret}`,
-              time: new Date().toLocaleTimeString()
-            };
-            await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-            console.log('EmailJS fallback OTP successfully dispatched');
-          } catch (err) {
-            console.error('EmailJS delivery error:', err);
-          }
+      if (!resp.ok) {
+        const detail = await readApiError(resp);
+        if (resp.status === 429) {
+          throw new Error('Too many OTP requests. Please wait a minute and try again.');
         }
+        if (resp.status === 404 || resp.status === 405) {
+          throw new Error('Verification service is unavailable on this deployment.');
+        }
+        if (resp.status >= 500) {
+          throw new Error('The verification service hit an error. Please try again in a moment.');
+        }
+        throw new Error(detail || 'Could not send verification code. Please try again.');
       }
 
       showToast(`6-Digit OTP dispatched to ${email}. Please check your inbox!`, 'success');
     }
 
     async function handleResendOtp() {
-      if (pendingRegistration && pendingRegistration.email) {
-        const btn = document.getElementById('resendOtpBtn');
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = 'Sending...';
-        }
+      if (!pendingRegistration || !pendingRegistration.email) return;
+      const btn = document.getElementById('resendOtpBtn');
+      const errEl = document.getElementById('otpErrorMessage');
+      if (errEl) errEl.style.display = 'none';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+      }
+      try {
         await dispatchOtpToEmail(pendingRegistration.email, pendingRegistration.fullName);
         clearOtpBoxes();
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Could not resend OTP. Please try again.';
+          errEl.style.display = 'block';
+        }
+      } finally {
         setTimeout(() => {
           if (btn) {
             btn.disabled = false;
@@ -362,18 +368,26 @@
 
       // Theme switcher
       const themeBtn = document.getElementById('authThemeToggle');
-      themeBtn?.addEventListener('click', () => {
-        const current = document.documentElement.getAttribute('data-theme') || 'dark';
-        const next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('samachar_theme', next);
-      });
+      if (themeBtn) {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+        themeBtn.setAttribute('aria-pressed', String(currentTheme === 'light'));
+        themeBtn.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme') || 'dark';
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          themeBtn.setAttribute('aria-pressed', String(next === 'light'));
+          localStorage.setItem('samachar_theme', next);
+        });
+      }
 
       // Password visibility toggle
       const pwdInput = document.getElementById('passwordInput');
       const toggleBtn = document.getElementById('togglePasswordBtn');
       toggleBtn?.addEventListener('click', () => {
-        pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+        const show = pwdInput.type === 'password';
+        pwdInput.type = show ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-pressed', String(show));
+        toggleBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
       });
 
       // 6-Digit PIN Boxes Auto-Advance, Backspace & Paste handler
@@ -425,19 +439,23 @@
         const password = document.getElementById('passwordInput').value;
         const btn = document.getElementById('submitBtn');
 
+        setRegisterAlert('');
+
         if (!fullName || !email || !password) {
-          showToast('Please fill in all fields.', 'error');
+          setRegisterAlert('Please fill in your full name, email address, and password.', 'error');
           return;
         }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
-          showToast('Please enter a valid email address.', 'error');
+          setRegisterAlert('Please enter a valid email address.', 'error');
+          document.getElementById('emailInput').focus();
           return;
         }
 
         if (password.length < 6) {
-          showToast('Password must be at least 6 characters.', 'error');
+          setRegisterAlert('Password must be at least 6 characters.', 'error');
+          pwdInput.focus();
           return;
         }
 
@@ -445,11 +463,23 @@
         btn.disabled = true;
         btn.textContent = 'Sending 6-Digit OTP...';
 
-        await dispatchOtpToEmail(email, fullName);
+        try {
+          await dispatchOtpToEmail(email, fullName);
+        } catch (err) {
+          setRegisterAlert(err.message || 'Could not send verification code. Please try again.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Send 6-Digit OTP to Email →';
+          return;
+        }
 
         document.getElementById('registerStage1').style.display = 'none';
         document.getElementById('registerStage2').style.display = 'block';
-        document.getElementById('registerOtpTargetText').innerHTML = `We dispatched a 6-digit confirmation code to <strong>${email}</strong>. Please check your inbox and spam folder.`;
+        const targetTextEl = document.getElementById('registerOtpTargetText');
+        targetTextEl.textContent = 'We dispatched a 6-digit confirmation code to ';
+        const strongEl = document.createElement('strong');
+        strongEl.textContent = email;
+        targetTextEl.appendChild(strongEl);
+        targetTextEl.appendChild(document.createTextNode('. Please check your inbox and spam folder.'));
 
         clearOtpBoxes();
         btn.disabled = false;
@@ -473,69 +503,54 @@
         verifyBtn.disabled = true;
         verifyBtn.textContent = 'Verifying OTP & Activating...';
 
-        const apiBase = getApiBase();
-        let backendVerified = false;
-        let backendError = null;
-
-        // Try backend verification first
+        const apiBase = window.getSamacharApiBase();
         const verifyUrl = `${apiBase}/api/auth/verify-auth-otp`;
         try {
           const resp = await fetch(verifyUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({ email: pendingRegistration.email, otp: enteredOtp }),
-            signal: AbortSignal.timeout(5000)
+            signal: AbortSignal.timeout(8000)
           });
-          const data = await resp.json().catch(() => ({}));
-          if (resp.ok) {
-            backendVerified = true;
-          } else {
-            backendError = data.detail || 'Invalid OTP code. Please check your email.';
-          }
-        } catch (netErr) {
-          console.warn('Backend verification unreachable, fallback to local validation:', netErr);
-        }
-
-        if (backendError) {
-          errEl.textContent = backendError;
-          errEl.style.display = 'block';
-          verifyBtn.disabled = false;
-          verifyBtn.textContent = 'Verify OTP & Activate Account →';
-          clearOtpBoxes();
-          return;
-        }
-
-        if (!backendVerified) {
-          // Client fallback check
-          const storedOtp = sessionStorage.getItem('samachar_auth_otp_' + pendingRegistration.email) || generatedOtpSecret;
-          if (storedOtp && enteredOtp !== storedOtp) {
-            errEl.textContent = 'Invalid OTP code. Please check your email and try again.';
+          if (!resp.ok) {
+            const detail = await readApiError(resp);
+            errEl.textContent = detail || 'Invalid OTP code. Please check your email and try again.';
             errEl.style.display = 'block';
             verifyBtn.disabled = false;
             verifyBtn.textContent = 'Verify OTP & Activate Account →';
             clearOtpBoxes();
             return;
           }
+        } catch (netErr) {
+          const timedOut = netErr && netErr.name === 'AbortError';
+          errEl.textContent = timedOut
+            ? 'OTP verification timed out. Please try again.'
+            : 'Could not reach the verification service. Check your connection and try again.';
+          errEl.style.display = 'block';
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = 'Verify OTP & Activate Account →';
+          return;
         }
 
         try {
           const { fullName, email, password } = pendingRegistration;
-          const regBase = apiBase;
 
-          const regRes = await fetch(regBase + '/api/auth/register', {
+          const regRes = await fetch(`${apiBase}/api/auth/register`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({ email, password, full_name: fullName }),
+            signal: AbortSignal.timeout(8000)
           });
           const regData = await regRes.json().catch(() => ({}));
           if (!regRes.ok && regRes.status !== 400) {
             throw new Error(regData.detail || 'Registration failed.');
           }
 
-          const loginRes = await fetch(regBase + '/api/auth/login', {
+          const loginRes = await fetch(`${apiBase}/api/auth/login`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({ email, password }),
+            signal: AbortSignal.timeout(8000)
           });
           const loginData = await loginRes.json().catch(() => ({}));
           if (!loginRes.ok || !loginData.access_token || !loginData.user) {
@@ -546,7 +561,6 @@
           localStorage.setItem('samachar_user', JSON.stringify(loginData.user));
           localStorage.setItem('samachar_registered_' + email, JSON.stringify(loginData.user));
           localStorage.setItem('samachar_remember_email', email);
-          sessionStorage.removeItem('samachar_auth_otp_' + email);
 
           showToast('OTP verified! Welcome to Samachar Truth Platform.', 'success');
           

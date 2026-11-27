@@ -243,13 +243,7 @@
       }
       function clearAlert() { setAlert('', 'info'); }
 
-      function getApiBase() {
-        if (window.SAMACHAR_API_URL) return window.SAMACHAR_API_URL;
-        const stored = localStorage.getItem('samachar_api_url');
-        if (stored) return stored;
-        const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-        return isLocal ? 'http://localhost:8000' : '';
-      }
+      const getApiBase = () => window.getSamacharApiBase();
 
       async function fetchWithTimeout(url, options = {}, ms = 8000) {
         const controller = new AbortController();

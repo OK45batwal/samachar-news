@@ -24,6 +24,28 @@ async function fetchNewsData(forceRefresh = false) {
   return _newsCache || [];
 }
 
+function getApiBase() {
+  if (typeof window.getSamacharApiBase === 'function') {
+    return window.getSamacharApiBase();
+  }
+  if (window.SAMACHAR_API_URL) return window.SAMACHAR_API_URL;
+  const stored = localStorage.getItem('samachar_api_url');
+  if (stored) return stored;
+  const isLocalDev =
+    window.location.port === '5173' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+  return isLocalDev ? 'http://localhost:8000' : '';
+}
+
+function isLocalDevHost() {
+  return (
+    window.location.port === '5173' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
+  );
+}
+
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('samachar_token');
   const headers = {
@@ -33,8 +55,8 @@ async function request(endpoint, options = {}) {
   };
 
   const primaryUrl = endpoint;
-  const isLocalDev = window.location.port === '5173' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  const customApiBase = window.SAMACHAR_API_URL || localStorage.getItem('samachar_api_url') || (isLocalDev ? 'http://localhost:8000' : '');
+  const isLocalDev = isLocalDevHost();
+  const customApiBase = getApiBase();
   const hasCustomApi = Boolean(window.SAMACHAR_API_URL || localStorage.getItem('samachar_api_url'));
   const allowNetworkFallback = isLocalDev || hasCustomApi;
   const fallbackUrl = customApiBase ? `${customApiBase}${endpoint}` : endpoint;
@@ -278,8 +300,8 @@ async function request(endpoint, options = {}) {
 
 // News Endpoints
 async function getArticles(params = {}) {
-  const isLocalDev = window.location.port === '5173' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  const apiBase = window.SAMACHAR_API_URL || localStorage.getItem('samachar_api_url') || (isLocalDev ? 'http://localhost:8000' : '');
+  const isLocalDev = isLocalDevHost();
+  const apiBase = getApiBase();
   if (apiBase) {
     try {
       const query = new URLSearchParams();
@@ -400,8 +422,8 @@ async function getStats() {
 
 // Interactive Fact-Checking Tool Endpoints
 async function verifyClaim(queryText, queryType = 'claim') {
-  const isLocalDev = window.location.port === '5173' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  const apiBase = window.SAMACHAR_API_URL || localStorage.getItem('samachar_api_url') || (isLocalDev ? 'http://localhost:8000' : '');
+  const isLocalDev = isLocalDevHost();
+  const apiBase = getApiBase();
   if (apiBase) {
     try {
       const res = await fetch(`${apiBase}/api/fact-check/verify`, {
@@ -546,34 +568,25 @@ async function logoutUser() {
 
 async function sendDeleteOtp() {
   const token = localStorage.getItem('samachar_token');
-  let user = null;
-  try {
-    user = typeof getUser === 'function' ? getUser() : JSON.parse(localStorage.getItem('samachar_user') || '{}');
-  } catch (_) {}
-  const fallbackCode = String(Math.floor(100000 + Math.random() * 900000));
+  if (!token) {
+    throw new Error('Please sign in before requesting a verification code.');
+  }
 
-  try {
-    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-      const res = await fetch('http://localhost:8000/api/auth/send-delete-otp', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
-        signal: AbortSignal.timeout(1500)
-      });
-      if (res.ok) {
-        const data = await res.json();
-        sessionStorage.setItem('samachar_delete_otp', data.otp_code || fallbackCode);
-        return data;
-      }
-    }
-  } catch (_) {}
+  const apiBase = getApiBase();
+  const res = await fetch(`${apiBase}/api/auth/send-delete-otp`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/json',
+    },
+    signal: AbortSignal.timeout(8000),
+  });
 
-  sessionStorage.setItem('samachar_delete_otp', fallbackCode);
-  return {
-    status: 'success',
-    message: `Security verification code dispatched to ${user?.email || 'your registered email'}`,
-    otp_code: fallbackCode,
-    expires_in_seconds: 300
-  };
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.detail || 'Could not send deletion verification code. Please try again.');
+  }
+  return data;
 }
 
 async function verifyAndDeleteAccount(enteredOtp) {
@@ -582,8 +595,7 @@ async function verifyAndDeleteAccount(enteredOtp) {
     throw new Error('Please sign in before deleting your account.');
   }
 
-  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  const apiBase = window.SAMACHAR_API_URL || localStorage.getItem('samachar_api_url') || (isLocal ? 'http://localhost:8000' : '');
+  const apiBase = getApiBase();
   const res = await fetch(`${apiBase}/api/auth/account`, {
     method: 'DELETE',
     headers: { 'Authorization': `Bearer ${token}` },
@@ -697,9 +709,8 @@ function isAuthenticated() {
 
 // WebSocket Live News & Fact Stream
 function initNewsWebSocket(onMessageCallback) {
-  const isLocalDev = window.location.port === '5173' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   let wsUrl;
-  const apiBase = window.SAMACHAR_API_URL || localStorage.getItem('samachar_api_url') || (isLocalDev ? 'http://localhost:8000' : '');
+  const apiBase = getApiBase();
   if (window.SAMACHAR_WS_URL) {
     wsUrl = window.SAMACHAR_WS_URL;
   } else if (apiBase) {
