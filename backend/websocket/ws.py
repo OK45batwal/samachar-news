@@ -4,9 +4,12 @@ import logging
 from typing import Dict, List, Set
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from jose import JWTError, jwt
+from sqlalchemy import select
 
 from ..auth.auth import is_token_revoked
 from ..config import settings
+from ..database import async_session
+from ..models.models import User
 
 logger = logging.getLogger("samachar.websocket")
 router = APIRouter()
@@ -70,19 +73,45 @@ async def websocket_endpoint(websocket: WebSocket):
                     if token:
                         try:
                             payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+                            if payload.get("type") != "access":
+                                await websocket.send_text(json.dumps({
+                                    "type": "auth_error",
+                                    "message": "Invalid token type"
+                                }))
+                                continue
                             user_id = payload.get("sub")
-                            if user_id:
-                                if await is_token_revoked(token):
+                            if not user_id:
+                                await websocket.send_text(json.dumps({
+                                    "type": "auth_error",
+                                    "message": "Invalid auth token"
+                                }))
+                                continue
+                            async with async_session() as db:
+                                if await is_token_revoked(token, db):
                                     await websocket.send_text(json.dumps({
                                         "type": "auth_error",
                                         "message": "Token has been revoked"
                                     }))
-                                else:
-                                    manager.authenticate_user(user_id, websocket)
+                                    continue
+                                result = await db.execute(select(User).where(User.id == user_id))
+                                user = result.scalar_one_or_none()
+                                if not user or not user.is_active:
                                     await websocket.send_text(json.dumps({
-                                        "type": "auth_success",
-                                        "user_id": user_id
+                                        "type": "auth_error",
+                                        "message": "User not found or inactive"
                                     }))
+                                    continue
+                                if int(payload.get("ver", 0)) != int(user.token_version or 0):
+                                    await websocket.send_text(json.dumps({
+                                        "type": "auth_error",
+                                        "message": "Session has been invalidated"
+                                    }))
+                                    continue
+                            manager.authenticate_user(user_id, websocket)
+                            await websocket.send_text(json.dumps({
+                                "type": "auth_success",
+                                "user_id": user_id
+                            }))
                         except JWTError:
                             await websocket.send_text(json.dumps({
                                 "type": "auth_error",

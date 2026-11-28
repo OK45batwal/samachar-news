@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class UserBase(BaseModel):
@@ -33,6 +33,70 @@ class UserCreate(BaseModel):
 class UserLogin(BaseModel):
     email: str
     password: str
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=1)
+
+
+class SendAuthOtpRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+    name: Optional[str] = Field(default="Reader", max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, v: str) -> str:
+        import re
+        cleaned = v.strip()
+        if not re.match(r"[^@]+@[^@]+\.[^@]+", cleaned):
+            raise ValueError("Invalid email format")
+        return cleaned
+
+
+class VerifyAuthOtpRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+    otp: str = Field(..., min_length=1, max_length=10)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=1)
+    new_password: str = Field(..., min_length=8)
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=1)
+
+
+class SendAuthOtpRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+    name: Optional[str] = Field(default="Reader", max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, v: str) -> str:
+        import re
+        cleaned = v.strip()
+        if not re.match(r"[^@]+@[^@]+\.[^@]+", cleaned):
+            raise ValueError("Invalid email format")
+        return cleaned
+
+
+class VerifyAuthOtpRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+    otp: str = Field(..., min_length=1, max_length=10)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=1)
+    new_password: str = Field(..., min_length=8)
 
 
 class UserOut(UserBase):
@@ -98,7 +162,7 @@ class ArticleListOut(BaseModel):
 class FactCheckRequest(BaseModel):
     query: Optional[str] = None
     claim: Optional[str] = None
-    query_type: str = "claim"  # "claim" or "url"
+    query_type: str = Field(default="claim", max_length=20)  # "claim" or "url"
 
 
 class FactCheckResponse(BaseModel):
@@ -113,7 +177,7 @@ class FactCheckResponse(BaseModel):
 
 class BookmarkCreate(BaseModel):
     article_id: int
-    folder: str = "default"
+    folder: str = Field(default="default", max_length=100)
     notes: Optional[str] = None
 
 

@@ -1,5 +1,4 @@
 import logging
-import random
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -13,13 +12,23 @@ from ..auth.auth import (
     decode_token,
     get_current_user,
     hash_password,
+    is_token_revoked,
     revoke_token,
     verify_password,
 )
 from ..config import settings
 from ..database import get_db
 from ..models.models import EmailOtp, User, UserRole
-from ..schemas import UserCreate, UserLogin, UserOut
+from ..schemas import (
+    ForgotPasswordRequest,
+    RefreshTokenRequest,
+    ResetPasswordRequest,
+    SendAuthOtpRequest,
+    UserCreate,
+    UserLogin,
+    UserOut,
+    VerifyAuthOtpRequest,
+)
 from ..services.email_service import send_password_reset_email, send_verification_otp_email
 from ..services.rate_limit import check_rate_limit
 
@@ -71,7 +80,7 @@ async def login(req: Request, body: UserLogin, response: Response, db: AsyncSess
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
 
-    if not user or not verify_password(body.password, user.hashed_password):
+    if not user or not user.hashed_password or not verify_password(body.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     if not user.is_active:
@@ -105,11 +114,13 @@ async def login(req: Request, body: UserLogin, response: Response, db: AsyncSess
 
 
 @router.post("/refresh")
-async def refresh_token(request: Request, response: Response, db: AsyncSession = Depends(get_db)):
-    body = await request.json()
-    token = body.get("refresh_token")
-    if not token:
-        raise HTTPException(status_code=401, detail="Refresh token required")
+async def refresh_token(
+    request: Request,
+    body: RefreshTokenRequest,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
+    token = body.refresh_token
 
     try:
         payload = decode_token(token)
@@ -144,15 +155,13 @@ async def get_current_user_profile(current_user: User = Depends(get_current_user
 
 
 @router.post("/send-auth-otp")
-async def send_auth_otp(req: Request, body: dict, db: AsyncSession = Depends(get_db)):
+async def send_auth_otp(req: Request, body: SendAuthOtpRequest, db: AsyncSession = Depends(get_db)):
     """Generate and dispatch a cryptographically secure 6-digit OTP code via email."""
     client_ip = req.client.host if req.client else "127.0.0.1"
     await check_rate_limit(f"send_otp:{client_ip}", db)
 
-    email = body.get("email", "").lower().strip()
-    name = body.get("name", "Reader").strip()
-    if not email:
-        raise HTTPException(status_code=400, detail="Email is required.")
+    email = body.email.lower().strip()
+    name = (body.name or "Reader").strip() or "Reader"
 
     # Cryptographically secure 6-digit OTP code
     otp_code = f"{secrets.randbelow(900000) + 100000:06d}"
@@ -171,7 +180,10 @@ async def send_auth_otp(req: Request, body: dict, db: AsyncSession = Depends(get
     await db.commit()
 
     # Dispatch email asynchronously
-    await send_verification_otp_email(email, otp_code, name)
+    sent = await send_verification_otp_email(email, otp_code, name)
+    if not sent:
+        logger.error("Failed to dispatch OTP verification email to %s", email)
+        raise HTTPException(status_code=503, detail="Failed to send verification email. Please try again.")
 
     return {
         "status": "success",
@@ -181,13 +193,13 @@ async def send_auth_otp(req: Request, body: dict, db: AsyncSession = Depends(get
 
 
 @router.post("/verify-auth-otp")
-async def verify_auth_otp(req: Request, body: dict, db: AsyncSession = Depends(get_db)):
+async def verify_auth_otp(req: Request, body: VerifyAuthOtpRequest, db: AsyncSession = Depends(get_db)):
     """Verify 6-digit OTP code with attempts throttling and constant-time comparison."""
     client_ip = req.client.host if req.client else "127.0.0.1"
     await check_rate_limit(f"verify_otp:{client_ip}", db)
 
-    email = body.get("email", "").lower().strip()
-    otp = str(body.get("otp", "")).strip()
+    email = body.email.lower().strip()
+    otp = body.otp.strip()
     now = datetime.now(timezone.utc).replace(tzinfo=None)
 
     stored = await db.get(EmailOtp, email)
@@ -259,10 +271,10 @@ async def logout(
 
 
 @router.post("/forgot-password")
-async def forgot_password(req: Request, body: dict, db: AsyncSession = Depends(get_db)):
+async def forgot_password(req: Request, body: ForgotPasswordRequest, db: AsyncSession = Depends(get_db)):
     client_ip = req.client.host if req.client else "127.0.0.1"
     await check_rate_limit(f"pwd_reset:{client_ip}", db)
-    email = body.get("email", "").lower().strip()
+    email = body.email.lower().strip()
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
     if user:
@@ -275,14 +287,17 @@ async def forgot_password(req: Request, body: dict, db: AsyncSession = Depends(g
 
 
 @router.post("/reset-password")
-async def reset_password(req: Request, body: dict, db: AsyncSession = Depends(get_db)):
+async def reset_password(req: Request, body: ResetPasswordRequest, db: AsyncSession = Depends(get_db)):
     client_ip = req.client.host if req.client else "127.0.0.1"
     await check_rate_limit(f"pwd_reset_confirm:{client_ip}", db)
-    token = body.get("token", "")
-    new_pwd = body.get("new_password", "")
+    token = body.token
+    new_pwd = body.new_password
 
-    if not token or len(new_pwd) < 6:
-        raise HTTPException(status_code=400, detail="Valid reset token and password (min 6 chars) required")
+    if not token or len(new_pwd) < 8:
+        raise HTTPException(status_code=400, detail="Valid reset token and password (min 8 chars) required")
+
+    if await is_token_revoked(token, db):
+        raise HTTPException(status_code=400, detail="Reset token has already been used")
 
     try:
         payload = decode_token(token)

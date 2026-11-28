@@ -1,4 +1,6 @@
 import asyncio
+import html
+import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -44,6 +46,7 @@ def _send_smtp_email_sync(to_email: str, subject: str, html_content: str, text_c
 async def send_verification_otp_email(to_email: str, otp_code: str, user_name: str = "Reader") -> bool:
     """Dispatches a 6-digit account activation OTP email to the user asynchronously."""
     subject = f"🔐 Your Samachar Verification Code: {otp_code}"
+    safe_user_name = html.escape(user_name or "Reader")
 
     text_content = f"""
 Hello {user_name},
@@ -82,7 +85,7 @@ This code is valid for 10 minutes. If you did not request this account registrat
     <div class="logo">SAMACHAR<span>.</span></div>
     <div><span class="tag">ONE-TIME VERIFICATION</span></div>
     <h1 class="title">Verify Your Email Address</h1>
-    <p class="desc">Hello <strong>{user_name}</strong>, please use the following 6-digit One-Time Password to complete your account registration and activate your verified news dashboard access:</p>
+    <p class="desc">Hello <strong>{safe_user_name}</strong>, please use the following 6-digit One-Time Password to complete your account registration and activate your verified news dashboard access:</p>
     
     <div class="otp-box">
       <div class="otp-code">{otp_code}</div>
@@ -107,7 +110,9 @@ This code is valid for 10 minutes. If you did not request this account registrat
 async def send_password_reset_email(to_email: str, reset_token: str, user_name: str = "Reader") -> bool:
     """Dispatches a password reset link and token to the user asynchronously."""
     subject = "🔑 Reset Your Samachar Account Password"
-    reset_url = f"{settings.API_DOMAIN}/login.html?reset_token={reset_token}"
+    base_url = (os.getenv("SITE_URL") or os.getenv("APP_URL") or settings.API_DOMAIN).rstrip("/")
+    reset_url = f"{base_url}/login.html?reset_token={reset_token}"
+    safe_user_name = html.escape(user_name or "Reader")
 
     text_content = f"""
 Hello {user_name},
@@ -148,7 +153,7 @@ This token will expire in 1 hour. If you did not request this, please disregard 
     <div class="logo">SAMACHAR<span>.</span></div>
     <div><span class="tag">SECURITY ACTION</span></div>
     <h1 class="title">Reset Account Password</h1>
-    <p class="desc">Hello <strong>{user_name}</strong>, a password reset request was received for your Samachar account. Click the button below or copy the security token to choose a new password:</p>
+    <p class="desc">Hello <strong>{safe_user_name}</strong>, a password reset request was received for your Samachar account. Click the button below or copy the security token to choose a new password:</p>
     
     <div style="text-align: center;">
       <a href="{reset_url}" class="btn">Reset Password</a>

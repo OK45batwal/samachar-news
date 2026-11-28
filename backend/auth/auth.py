@@ -1,5 +1,6 @@
+from collections import OrderedDict
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import bcrypt as _bcrypt
@@ -15,7 +16,18 @@ from ..models.models import RevokedToken, User, UserRole
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
-REVOKED_TOKENS: set[str] = set()
+MAX_REVOKED_TOKENS = 10000
+REVOKED_TOKENS: OrderedDict[str, None] = OrderedDict()
+
+
+def _cache_revoked_token(token: str) -> None:
+    """Cache a revoked token in bounded memory (FIFO/LRU eviction)."""
+    if token in REVOKED_TOKENS:
+        REVOKED_TOKENS.move_to_end(token)
+        return
+    REVOKED_TOKENS[token] = None
+    while len(REVOKED_TOKENS) > MAX_REVOKED_TOKENS:
+        REVOKED_TOKENS.popitem(last=False)
 
 
 def hash_password(password: str) -> str:
@@ -48,10 +60,18 @@ def decode_token(token: str) -> dict:
 async def revoke_token(token: str, db: Optional[AsyncSession] = None) -> None:
     if not token:
         return
-    REVOKED_TOKENS.add(token)
+    _cache_revoked_token(token)
     if db is not None:
+        expires_at = None
         try:
-            db.add(RevokedToken(token=token))
+            claims = jwt.get_unverified_claims(token)
+            exp = claims.get("exp")
+            if exp is not None:
+                expires_at = datetime.fromtimestamp(float(exp), tz=timezone.utc).replace(tzinfo=None)
+        except Exception:
+            pass
+        try:
+            db.add(RevokedToken(token=token, expires_at=expires_at))
             await db.commit()
         except Exception:
             await db.rollback()
@@ -66,7 +86,7 @@ async def is_token_revoked(token: str, db: Optional[AsyncSession] = None) -> boo
         try:
             result = await db.execute(select(RevokedToken).where(RevokedToken.token == token))
             if result.scalar_one_or_none() is not None:
-                REVOKED_TOKENS.add(token)
+                _cache_revoked_token(token)
                 return True
         except Exception:
             pass
