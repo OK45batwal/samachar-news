@@ -41,7 +41,6 @@ def _escape_like(text: str) -> str:
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-@router.get("", response_model=ArticleListOut)
 @router.get("/", response_model=ArticleListOut)
 async def list_news(
     category: Optional[str] = Query(None, description="Category slug"),

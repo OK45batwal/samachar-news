@@ -19,7 +19,6 @@ def _bookmark_options():
     )
 
 
-@router.get("", response_model=List[BookmarkOut])
 @router.get("/", response_model=List[BookmarkOut])
 async def get_user_bookmarks(
     user: User = Depends(get_current_user),
@@ -35,7 +34,6 @@ async def get_user_bookmarks(
     return result.scalars().all()
 
 
-@router.post("", response_model=BookmarkOut, status_code=201)
 @router.post("/", response_model=BookmarkOut, status_code=201)
 async def create_bookmark(
     body: BookmarkCreate,
