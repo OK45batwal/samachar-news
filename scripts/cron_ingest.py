@@ -4,10 +4,10 @@ Fetches breaking stories from 25+ global wire feeds, runs MEKA 3.0 Truth Engine,
 and updates both the SQLite/Postgres DB and frontend/assets/data/news.json.
 """
 import asyncio
-import hashlib
 import json
 import logging
 import os
+import shutil
 import sys
 from datetime import datetime, timezone
 
@@ -16,19 +16,13 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from backend.config import settings
 from backend.database import async_session, init_db
-from backend.models.models import Article, Category, Source
+from backend.models.models import Article, ArticleStatus, Category, Source
 from backend.seed import seed_database
 from backend.services.news_service import ingest_all_feeds, pick_topic_fallback_image
 from sqlalchemy import select
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("24x7_news_updater")
-
-
-def _stable_article_id(article) -> int:
-    """Derive a stable numeric public ID from the article's canonical URL/slug."""
-    key = article.source_url or article.slug or article.title
-    return int(hashlib.sha1(key.encode("utf-8")).hexdigest()[:12], 16)
 
 
 async def update_live_news_dataset(limit: int = 150):
@@ -56,7 +50,7 @@ async def update_live_news_dataset(limit: int = 150):
         for cat_id, cat_name in categories.items():
             cat_query = (
                 select(Article)
-                .where(Article.category_id == cat_id)
+                .where(Article.category_id == cat_id, Article.status == ArticleStatus.PUBLISHED)
                 .order_by(Article.published_at.desc())
                 .limit(25)
             )
@@ -74,7 +68,7 @@ async def update_live_news_dataset(limit: int = 150):
                     modified = True
 
                 dataset.append({
-                    "id": _stable_article_id(a),
+                    "id": a.id,
                     "title": a.title,
                     "slug": a.slug,
                     "summary": a.summary,
@@ -105,6 +99,12 @@ async def update_live_news_dataset(limit: int = 150):
             json.dump(dataset, f, indent=2, ensure_ascii=False)
 
         logger.info(f"🚀 Successfully written {len(dataset)} verified live news articles to {output_path}")
+
+        dist_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist"))
+        if os.path.isdir(dist_dir):
+            dist_data_path = os.path.join(dist_dir, "assets", "data", "news.json")
+            os.makedirs(os.path.dirname(dist_data_path), exist_ok=True)
+            shutil.copy2(output_path, dist_data_path)
 
         # Update sitemap.xml for Google Search Console & Google News indexing
         update_sitemap_xml(dataset[:50])
@@ -151,7 +151,7 @@ def update_sitemap_xml(top_articles: list):
     for loc, freq, priority in static_urls:
         sitemap_lines.extend([
             '  <url>',
-            f'    <loc>{loc}</loc>',
+            f'    <loc>{html.escape(loc)}</loc>',
             f'    <lastmod>{today_str}</lastmod>',
             f'    <changefreq>{freq}</changefreq>',
             f'    <priority>{priority}</priority>',
@@ -160,9 +160,10 @@ def update_sitemap_xml(top_articles: list):
     for art in top_articles:
         art_id = art.get("id")
         pub_date = (art.get("published_at") or today_str)[:10]
+        loc = html.escape(f"{settings.SITE_URL}/article/{art_id}")
         sitemap_lines.extend([
             '  <url>',
-            f'    <loc>{settings.SITE_URL}/article/{art_id}</loc>',
+            f'    <loc>{loc}</loc>',
             f'    <lastmod>{pub_date}</lastmod>',
             '    <changefreq>daily</changefreq>',
             '    <priority>0.75</priority>',
@@ -201,9 +202,10 @@ def update_sitemap_xml(top_articles: list):
             art_id = art.get("id")
             title = html.escape(art.get("title") or "News Article")
             pub_date_tag = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            loc = html.escape(f"{settings.SITE_URL}/article/{art_id}")
             news_lines.extend([
                 '  <url>',
-                f'    <loc>{settings.SITE_URL}/article/{art_id}</loc>',
+                f'    <loc>{loc}</loc>',
                 '    <news:news>',
                 '      <news:publication>',
                 '        <news:name>Samachar News Intelligence</news:name>',
@@ -229,17 +231,17 @@ def update_sitemap_xml(top_articles: list):
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
         '  <channel>',
         '    <title>Samachar — Truth-First Real-Time News Wire</title>',
-        f'    <link>{settings.SITE_URL}/</link>',
+        f'    <link>{html.escape(f"{settings.SITE_URL}/")}</link>',
         '    <description>Autonomous real-time news intelligence and fact verification network.</description>',
         '    <language>en</language>',
-        f'    <atom:link href="{settings.SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>',
+        f'    <atom:link href="{html.escape(f"{settings.SITE_URL}/rss.xml")}" rel="self" type="application/rss+xml"/>',
         f'    <lastBuildDate>{today_dt.strftime("%a, %d %b %Y %H:%M:%S GMT")}</lastBuildDate>',
     ]
     for art in top_articles[:30]:
         art_id = art.get("id")
         title = html.escape(art.get("title") or "")
         summary = html.escape(art.get("summary") or "")
-        link = f"{settings.SITE_URL}/article/{art_id}"
+        link = html.escape(f"{settings.SITE_URL}/article/{art_id}")
         rss_lines.extend([
             '    <item>',
             f'      <title>{title}</title>',
@@ -257,6 +259,11 @@ def update_sitemap_xml(top_articles: list):
     with open(rss_path, "w", encoding="utf-8") as f:
         f.write("\n".join(rss_lines) + "\n")
     logger.info(f"📡 Generated Google Publisher RSS Feed at {rss_path}")
+
+    dist_dir = os.path.join(frontend_dir, "dist")
+    if os.path.isdir(dist_dir):
+        for src_path in (sitemap_path, news_sitemap_path, rss_path):
+            shutil.copy2(src_path, os.path.join(dist_dir, os.path.basename(src_path)))
 
 
 

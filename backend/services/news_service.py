@@ -16,6 +16,7 @@ from ..database import async_session
 from ..models.models import Article, ArticleStatus, Category, Source
 
 logger = logging.getLogger("samachar.news_service")
+_INGEST_LOCK = asyncio.Lock()
 
 FEEDS_REGISTRY = [
     # World News
@@ -279,6 +280,7 @@ async def ingest_single_feed(feed_info: Dict[str, Any], client: httpx.AsyncClien
                 "image_url": image_url,
                 "author": entry.get("author", feed_info["name"]),
                 "source_name": feed_info["name"],
+                "country": feed_info.get("country", "Global"),
                 "category_slug": feed_info["cat"],
                 "published_at": pub_date,
             })
@@ -289,6 +291,11 @@ async def ingest_single_feed(feed_info: Dict[str, Any], client: httpx.AsyncClien
 
 async def ingest_all_feeds() -> Dict[str, Any]:
     """Ingest from all feeds in parallel, evaluate truth metrics, and persist to database."""
+    async with _INGEST_LOCK:
+        return await _ingest_all_feeds_locked()
+
+
+async def _ingest_all_feeds_locked() -> Dict[str, Any]:
     async with httpx.AsyncClient() as client:
         tasks = [ingest_single_feed(f, client) for f in FEEDS_REGISTRY]
         results = await asyncio.gather(*tasks, return_exceptions=True)
@@ -332,16 +339,6 @@ async def ingest_all_feeds() -> Dict[str, Any]:
             existing_urls.add(s_url)
 
             src_name = item.get("source_name", "News Wire")
-            if src_name not in sources:
-                new_src = Source(
-                    name=src_name,
-                    country=item.get("country", "Global"),
-                    reliability_score=90,
-                    bias_rating="center"
-                )
-                db.add(new_src)
-                await db.flush()
-                sources[src_name] = new_src.id
 
             # Run Fact-Checking Engine
             fact_metrics = evaluate_article_credibility(
@@ -356,47 +353,64 @@ async def ingest_all_feeds() -> Dict[str, Any]:
             base_slug = re.sub(r'[^a-zA-Z0-9]+', '-', item["title"].lower()).strip('-')[:120]
             unique_slug = f"{base_slug}-{int(datetime.now().timestamp())}-{random.randint(100, 999)}"
 
-            article = Article(
-                title=item["title"],
-                slug=unique_slug,
-                summary=item["summary"],
-                content=item["content"],
-                image_url=item["image_url"],
-                source_url=item["source_url"],
-                author=item["author"],
-                status=ArticleStatus.PUBLISHED,
-                sentiment_score=analyze_sentiment(f"{item['title']} {item['summary']}"),
-                fact_check_status=fact_metrics["fact_check_status"],
-                credibility_score=fact_metrics["credibility_score"],
-                sensationalism_score=fact_metrics["sensationalism_score"],
-                key_claims=fact_metrics["key_claims"],
-                corroborating_sources=[src_name] if src_name else [],
-                bias_spectrum=fact_metrics["bias_spectrum"],
-                category_id=categories.get(item["category_slug"], list(categories.values())[0] if categories else None),
-                source_id=sources.get(src_name),
-                published_at=item["published_at"],
-            )
-
+            new_src = None
+            article = None
             try:
-                db.add(article)
-                article._broadcast_source = src_name
-                created_count += 1
-                batch_pending_count += 1
-                if fact_metrics["credibility_score"] >= 80:
-                    verified_count += 1
+                async with db.begin_nested():
+                    src_id = sources.get(src_name)
+                    if src_id is None:
+                        new_src = Source(
+                            name=src_name,
+                            country=item.get("country", "Global"),
+                            reliability_score=90,
+                            bias_rating="center"
+                        )
+                        db.add(new_src)
+                        await db.flush()
+                        src_id = new_src.id
 
-                pending_broadcasts.append(article)
-
-                # Commit in chunks of 20 to balance memory and disk fsync
-                if batch_pending_count >= 20:
-                    await db.commit()
-                    committed_broadcasts.extend(pending_broadcasts)
-                    pending_broadcasts.clear()
-                    batch_pending_count = 0
+                    article = Article(
+                        title=item["title"],
+                        slug=unique_slug,
+                        summary=item["summary"],
+                        content=item["content"],
+                        image_url=item["image_url"],
+                        source_url=item["source_url"],
+                        author=item["author"],
+                        status=ArticleStatus.PUBLISHED,
+                        sentiment_score=analyze_sentiment(f"{item['title']} {item['summary']}"),
+                        fact_check_status=fact_metrics["fact_check_status"],
+                        credibility_score=fact_metrics["credibility_score"],
+                        sensationalism_score=fact_metrics["sensationalism_score"],
+                        key_claims=fact_metrics["key_claims"],
+                        corroborating_sources=[src_name] if src_name else [],
+                        bias_spectrum=fact_metrics["bias_spectrum"],
+                        category_id=categories.get(item["category_slug"], list(categories.values())[0] if categories else None),
+                        source_id=src_id,
+                        published_at=item["published_at"],
+                    )
+                    db.add(article)
+                    await db.flush()
             except Exception as e:
                 logger.warning("Failed to stage article '%s': %s", item.get("title", "")[:50], e)
+                continue
+
+            if new_src is not None:
+                sources[src_name] = new_src.id
+
+            article._broadcast_source = src_name
+            created_count += 1
+            batch_pending_count += 1
+            if fact_metrics["credibility_score"] >= 80:
+                verified_count += 1
+
+            pending_broadcasts.append(article)
+
+            # Commit in chunks of 20 to balance memory and disk fsync
+            if batch_pending_count >= 20:
+                await db.commit()
+                committed_broadcasts.extend(pending_broadcasts)
                 pending_broadcasts.clear()
-                await db.rollback()
                 batch_pending_count = 0
 
         # Commit any remaining uncommitted articles

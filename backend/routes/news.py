@@ -1,14 +1,38 @@
+from collections import OrderedDict
 import logging
 import time
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import desc, func, or_, select
+from sqlalchemy import desc, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 # Fast in-memory cache for intelligence heuristics (article_id -> (timestamp, payload))
-_INTELLIGENCE_CACHE: Dict[str, tuple[float, Any]] = {}
+_INTELLIGENCE_CACHE: "OrderedDict[str, tuple[float, Any]]" = OrderedDict()
 _CACHE_TTL_SECONDS = 300  # 5 minutes
+_CACHE_MAX_SIZE = 256
+
+
+def _cache_get(key: str, now: float) -> Any:
+    entry = _INTELLIGENCE_CACHE.get(key)
+    if entry is None:
+        return None
+    ts, val = entry
+    if now - ts >= _CACHE_TTL_SECONDS:
+        _INTELLIGENCE_CACHE.pop(key, None)
+        return None
+    _INTELLIGENCE_CACHE.move_to_end(key)
+    return val
+
+
+def _cache_set(key: str, now: float, val: Any) -> None:
+    expired = [k for k, (ts, _) in _INTELLIGENCE_CACHE.items() if now - ts >= _CACHE_TTL_SECONDS]
+    for k in expired:
+        _INTELLIGENCE_CACHE.pop(k, None)
+    while len(_INTELLIGENCE_CACHE) >= _CACHE_MAX_SIZE:
+        _INTELLIGENCE_CACHE.popitem(last=False)
+    _INTELLIGENCE_CACHE[key] = (now, val)
+    _INTELLIGENCE_CACHE.move_to_end(key)
 
 from ..auth.auth import require_admin
 from ..database import get_db
@@ -152,11 +176,20 @@ async def list_sources(db: AsyncSession = Depends(get_db)):
 
 @router.get("/stats")
 async def get_platform_stats(db: AsyncSession = Depends(get_db)):
-    art_count = (await db.execute(select(func.count(Article.id)))).scalar() or 0
-    verified_count = (await db.execute(select(func.count(Article.id)).where(Article.credibility_score >= 85))).scalar() or 0
+    art_count = (await db.execute(
+        select(func.count(Article.id)).where(Article.status == ArticleStatus.PUBLISHED)
+    )).scalar() or 0
+    verified_count = (await db.execute(
+        select(func.count(Article.id)).where(
+            Article.status == ArticleStatus.PUBLISHED,
+            Article.credibility_score >= 85,
+        )
+    )).scalar() or 0
     src_count = (await db.execute(select(func.count(Source.id)))).scalar() or 0
     distinct_countries = (await db.execute(select(func.count(func.distinct(Source.country))))).scalar() or 1
-    avg_cred = (await db.execute(select(func.avg(Article.credibility_score)))).scalar()
+    avg_cred = (await db.execute(
+        select(func.avg(Article.credibility_score)).where(Article.status == ArticleStatus.PUBLISHED)
+    )).scalar()
     credibility_avg = round(float(avg_cred), 1) if avg_cred is not None else None
 
     return {
@@ -192,8 +225,13 @@ async def get_article(id: int, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Article not found")
 
     try:
-        article.view_count = (article.view_count or 0) + 1
+        await db.execute(
+            update(Article)
+            .where(Article.id == id)
+            .values(view_count=func.coalesce(Article.view_count, 0) + 1)
+        )
         await db.commit()
+        await db.refresh(article)
     except Exception as e:
         logger.warning("Failed to update view_count for article %s: %s", id, e)
         await db.rollback()
@@ -206,10 +244,9 @@ async def get_article_depth(id: int, db: AsyncSession = Depends(get_db)):
     """Retrieve 4-tier Cognitive Depth Matrix (15s Radar, 2m Brief, Deep Dive, ELI5)."""
     cache_key = f"depth_{id}"
     now = time.time()
-    if cache_key in _INTELLIGENCE_CACHE:
-        ts, cached_val = _INTELLIGENCE_CACHE[cache_key]
-        if now - ts < _CACHE_TTL_SECONDS:
-            return cached_val
+    cached_val = _cache_get(cache_key, now)
+    if cached_val is not None:
+        return cached_val
 
     query = (
         select(Article)
@@ -231,7 +268,7 @@ async def get_article_depth(id: int, db: AsyncSession = Depends(get_db)):
         source=article.source.name if article.source else None,
         credibility_score=article.credibility_score,
     )
-    _INTELLIGENCE_CACHE[cache_key] = (now, depths)
+    _cache_set(cache_key, now, depths)
     return depths
 
 
@@ -274,10 +311,9 @@ async def get_perspectives(id: int, db: AsyncSession = Depends(get_db)):
     """Multi-wire Perspective Prism & Omission Radar for multi-angle comparative journalism."""
     cache_key = f"perspectives_{id}"
     now = time.time()
-    if cache_key in _INTELLIGENCE_CACHE:
-        ts, cached_val = _INTELLIGENCE_CACHE[cache_key]
-        if now - ts < _CACHE_TTL_SECONDS:
-            return cached_val
+    cached_val = _cache_get(cache_key, now)
+    if cached_val is not None:
+        return cached_val
 
     query = (
         select(Article)
@@ -302,7 +338,7 @@ async def get_perspectives(id: int, db: AsyncSession = Depends(get_db)):
     }
 
     perspectives = analyze_wire_perspectives(art_dict)
-    _INTELLIGENCE_CACHE[cache_key] = (now, perspectives)
+    _cache_set(cache_key, now, perspectives)
     return perspectives
 
 

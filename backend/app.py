@@ -190,16 +190,19 @@ async def article_seo_page(article_id: str, slug: str = ""):
     if not os.path.exists(article_file):
         return JSONResponse({"detail": "Article page unavailable"}, status_code=404)
 
-    shell = open(article_file, encoding="utf-8").read()
+    with open(article_file, encoding="utf-8") as f:
+        shell = f.read()
     article = None
     if article_id.isdigit():
-        async with async_session() as db:
-            result = await db.execute(
-                select(Article)
-                .options(selectinload(Article.category), selectinload(Article.source))
-                .where(Article.id == int(article_id))
-            )
-            article = result.scalar_one_or_none()
+        parsed_id = int(article_id)
+        if 1 <= parsed_id <= 2147483647:
+            async with async_session() as db:
+                result = await db.execute(
+                    select(Article)
+                    .options(selectinload(Article.category), selectinload(Article.source))
+                    .where(Article.id == parsed_id)
+                )
+                article = result.scalar_one_or_none()
 
     if article is None or article.status != ArticleStatus.PUBLISHED:
         seo = (

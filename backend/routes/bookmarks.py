@@ -1,12 +1,13 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..auth.auth import get_current_user
 from ..database import get_db
-from ..models.models import Article, Bookmark, User
+from ..models.models import Article, ArticleStatus, Bookmark, User
 from ..schemas import BookmarkCreate, BookmarkOut
 
 router = APIRouter(prefix="/api/bookmarks", tags=["bookmarks"])
@@ -40,8 +41,13 @@ async def create_bookmark(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # Check article exists
-    art = await db.execute(select(Article).where(Article.id == body.article_id))
+    # Check article exists and is published
+    art = await db.execute(
+        select(Article).where(
+            Article.id == body.article_id,
+            Article.status == ArticleStatus.PUBLISHED,
+        )
+    )
     if not art.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Article not found")
 
@@ -62,7 +68,19 @@ async def create_bookmark(
         notes=body.notes,
     )
     db.add(bookmark)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        existing = await db.execute(
+            select(Bookmark).options(*_bookmark_options()).where(
+                Bookmark.user_id == user.id, Bookmark.article_id == body.article_id
+            )
+        )
+        b = existing.scalar_one_or_none()
+        if b:
+            return b
+        raise HTTPException(status_code=409, detail="Bookmark already exists")
     await db.refresh(bookmark)
     loaded = await db.execute(
         select(Bookmark).options(*_bookmark_options()).where(Bookmark.id == bookmark.id)
