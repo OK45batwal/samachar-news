@@ -225,7 +225,7 @@ function renderNewsCard(article) {
           <span class="dot">/</span>
           <span>${timeStr}</span>
         </div>
-        <h3 class="story-row-title"><a href="article/${safeId}">${safeTitle}</a></h3>
+        <h3 class="story-row-title"><a href="/article/${safeId}">${safeTitle}</a></h3>
         <p class="story-row-summary">${safeSummary}</p>
         <div class="story-row-foot">
           ${sourceLinkHtml}
@@ -233,11 +233,11 @@ function renderNewsCard(article) {
             <button onclick="handleSaveBookmark(${safeId}, this)" class="btn btn-ghost btn-sm btn-icon bookmark-trigger-btn" title="Save Bookmark" aria-label="Save bookmark">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
             </button>
-            <a href="article/${safeId}" class="btn btn-ghost btn-sm">Read &rarr;</a>
+            <a href="/article/${safeId}" class="btn btn-ghost btn-sm">Read &rarr;</a>
           </div>
         </div>
       </div>
-      <a href="article/${safeId}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
+      <a href="/article/${safeId}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
         <img src="${imgUrl}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=getCategoryDefaultImage('world')" />
       </a>
     </article>

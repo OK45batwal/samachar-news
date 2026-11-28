@@ -28,7 +28,7 @@
     const savedTheme = localStorage.getItem('samachar_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
     if (!localStorage.getItem('samachar_token')) {
-      window.location.replace('index.html');
+      window.location.replace('/index.html');
     }
   </script>
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
@@ -48,8 +48,8 @@
         </span>
       </div>
       <div class="flex items-center gap-4">
-        <a href="home.html" class="text-secondary hover:text-accent font-semibold">&larr; Back to News Portal</a>
-        <a href="profile.html" class="text-secondary hover:text-accent">User Preferences</a>
+        <a href="/home.html" class="text-secondary hover:text-accent font-semibold">&larr; Back to News Portal</a>
+        <a href="/profile.html" class="text-secondary hover:text-accent">User Preferences</a>
       </div>
     </div>
   </div>
@@ -61,16 +61,16 @@
         <button id="sidebarToggle" class="btn btn-icon btn-ghost hide-desktop" aria-label="Toggle menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
         </button>
-        <a href="home.html" class="logo">
+        <a href="/home.html" class="logo">
           <span>SAMACHAR</span><span class="logo-dot"></span>
           <span class="logo-tag">TRUTH FIRST</span>
         </a>
         <nav class="hide-mobile flex items-center gap-5 text-sm font-semibold text-secondary">
-          <a href="home.html" class="nav-link hover:text-primary">Top Stories</a>
-          <a href="latest.html" class="nav-link hover:text-primary">All Feeds</a>
-          <a href="factcheck.html" class="nav-link hover:text-primary">Fact Check</a>
-          <a href="bookmarks.html" class="nav-link hover:text-primary">Bookmarks</a>
-          <a href="about.html" class="nav-link hover:text-primary">About</a>
+          <a href="/home.html" class="nav-link hover:text-primary">Top Stories</a>
+          <a href="/latest.html" class="nav-link hover:text-primary">All Feeds</a>
+          <a href="/factcheck.html" class="nav-link hover:text-primary">Fact Check</a>
+          <a href="/bookmarks.html" class="nav-link hover:text-primary">Bookmarks</a>
+          <a href="/about.html" class="nav-link hover:text-primary">About</a>
         </nav>
       </div>
 
@@ -96,16 +96,16 @@
     <!-- Category Channels Navigation Bar -->
     <nav class="category-nav-bar" aria-label="News channels">
       <div class="container category-nav-inner" id="mainChannelBar">
-        <a href="home.html" class="category-link" data-cat="">Top Stories</a>
-        <a href="latest.html?cat=world" class="category-link" data-cat="world">World</a>
-        <a href="latest.html?cat=technology" class="category-link" data-cat="technology">Tech & AI</a>
-        <a href="latest.html?cat=india" class="category-link" data-cat="india">India</a>
-        <a href="latest.html?cat=business" class="category-link" data-cat="business">Markets</a>
-        <a href="latest.html?cat=science" class="category-link" data-cat="science">Science</a>
-        <a href="latest.html?cat=health" class="category-link" data-cat="health">Health</a>
-        <a href="latest.html?cat=sports" class="category-link" data-cat="sports">Sports</a>
-        <a href="latest.html?cat=entertainment" class="category-link" data-cat="entertainment">Entertainment</a>
-        <a href="factcheck.html" class="category-link text-accent font-semibold" style="margin-left:auto;">Fact Check Workbench</a>
+        <a href="/home.html" class="category-link" data-cat="">Top Stories</a>
+        <a href="/latest.html?cat=world" class="category-link" data-cat="world">World</a>
+        <a href="/latest.html?cat=technology" class="category-link" data-cat="technology">Tech & AI</a>
+        <a href="/latest.html?cat=india" class="category-link" data-cat="india">India</a>
+        <a href="/latest.html?cat=business" class="category-link" data-cat="business">Markets</a>
+        <a href="/latest.html?cat=science" class="category-link" data-cat="science">Science</a>
+        <a href="/latest.html?cat=health" class="category-link" data-cat="health">Health</a>
+        <a href="/latest.html?cat=sports" class="category-link" data-cat="sports">Sports</a>
+        <a href="/latest.html?cat=entertainment" class="category-link" data-cat="entertainment">Entertainment</a>
+        <a href="/factcheck.html" class="category-link text-accent font-semibold" style="margin-left:auto;">Fact Check Workbench</a>
       </div>
     </nav>
   </header>
@@ -123,7 +123,7 @@
         </div>
         <div class="flex items-center gap-3">
           <span class="badge badge-verified" id="bookmarkCountBadge" style="font-size:12px;padding:6px 12px;">Loading...</span>
-          <a href="latest.html" class="btn btn-primary btn-sm">
+          <a href="/latest.html" class="btn btn-primary btn-sm">
             + Discover More Stories
           </a>
         </div>
@@ -157,7 +157,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="home.html" class="logo mb-3" style="display:inline-flex;">
+          <a href="/home.html" class="logo mb-3" style="display:inline-flex;">
             <span>SAMACHAR</span><span class="logo-dot"></span>
             <span class="logo-tag">TRUTH FIRST</span>
           </a>
@@ -168,30 +168,30 @@
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">News Desks</h4>
           <div class="footer-links">
-            <a href="latest.html?cat=world">World Affairs</a>
-            <a href="latest.html?cat=technology">Technology & AI</a>
-            <a href="latest.html?cat=business">Business & Markets</a>
-            <a href="latest.html?cat=science">Science & Space</a>
-            <a href="latest.html?cat=india">India & Regional</a>
+            <a href="/latest.html?cat=world">World Affairs</a>
+            <a href="/latest.html?cat=technology">Technology & AI</a>
+            <a href="/latest.html?cat=business">Business & Markets</a>
+            <a href="/latest.html?cat=science">Science & Space</a>
+            <a href="/latest.html?cat=india">India & Regional</a>
           </div>
         </div>
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">Verification</h4>
           <div class="footer-links">
-            <a href="factcheck.html">Claim Workbench</a>
-            <a href="latest.html">All Wire Feeds</a>
-            <a href="trending.html">Trending Stories</a>
-            <a href="bookmarks.html">Saved Archive</a>
-            <a href="about.html">Fact Methodology</a>
+            <a href="/factcheck.html">Claim Workbench</a>
+            <a href="/latest.html">All Wire Feeds</a>
+            <a href="/trending.html">Trending Stories</a>
+            <a href="/bookmarks.html">Saved Archive</a>
+            <a href="/about.html">Fact Methodology</a>
           </div>
         </div>
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">Platform</h4>
           <div class="footer-links">
-            <a href="profile.html">Account Profile</a>
-            <a href="about.html">About Samachar</a>
-            <a href="privacy.html">Privacy Policy</a>
-            <a href="terms.html">Terms of Service</a>
+            <a href="/profile.html">Account Profile</a>
+            <a href="/about.html">About Samachar</a>
+            <a href="/privacy.html">Privacy Policy</a>
+            <a href="/terms.html">Terms of Service</a>
           </div>
         </div>
       </div>
@@ -250,7 +250,7 @@
                   <span class="dot">/</span>
                   <span>${timeAgo(art.published_at)}</span>
                 </div>
-                <h3 class="story-row-title"><a href="article/${art.id}">${safeTitle}</a></h3>
+                <h3 class="story-row-title"><a href="/article/${art.id}">${safeTitle}</a></h3>
                 <p class="story-row-summary">${safeSummary}</p>
                 <div class="story-row-foot">
                   <span class="card-source-link">${safeSource}</span>
@@ -258,11 +258,11 @@
                     <button onclick="removeBookmarkItem(${b.id})" class="btn btn-ghost btn-sm" title="Remove bookmark" aria-label="Remove bookmark">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
-                    <a href="article/${art.id}" class="btn btn-ghost btn-sm">Read &rarr;</a>
+                    <a href="/article/${art.id}" class="btn btn-ghost btn-sm">Read &rarr;</a>
                   </div>
                 </div>
               </div>
-              <a href="article/${art.id}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
+              <a href="/article/${art.id}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
                 <img src="${imgUrl}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=getCategoryDefaultImage('world')" />
               </a>
             </article>
@@ -275,7 +275,7 @@
             <p class="text-xs text-secondary mb-6" style="max-width: 420px; margin-left: auto; margin-right: auto;">
               No saved articles match your current search or category filter.
             </p>
-            <a href="home.html" class="btn btn-primary btn-sm">
+            <a href="/home.html" class="btn btn-primary btn-sm">
               Explore the feed &rarr;
             </a>
           </div>
@@ -319,7 +319,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       // Auth Guard: Redirect if not signed in
       if (!isAuthenticated()) {
-        window.location.href = 'login.html?redirect=bookmarks.html';
+        window.location.href = '/login.html?redirect=bookmarks.html';
         return;
       }
 

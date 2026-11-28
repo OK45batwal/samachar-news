@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (user) {
       authContainer.innerHTML = `
         <div class="flex items-center gap-2">
-          <a href="profile.html" class="btn btn-secondary btn-sm flex items-center gap-2" style="padding: 5px 12px; border-radius: var(--radius-full); transition: all 0.2s var(--ease-spring);" title="My Profile & Settings">
+          <a href="/profile.html" class="btn btn-secondary btn-sm flex items-center gap-2" style="padding: 5px 12px; border-radius: var(--radius-full); transition: all 0.2s var(--ease-spring);" title="My Profile & Settings">
             <div style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#08090C;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 8px var(--accent-glow)">
               ${sanitize((user.full_name || user.username || 'U')[0].toUpperCase())}
             </div>
@@ -100,8 +100,8 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     } else {
       authContainer.innerHTML = `
-        <a href="login.html" class="btn btn-ghost btn-sm">Sign In</a>
-        <a href="register.html" class="btn btn-primary btn-sm hide-mobile-sm">Get Started</a>
+        <a href="/login.html" class="btn btn-ghost btn-sm">Sign In</a>
+        <a href="/register.html" class="btn btn-primary btn-sm hide-mobile-sm">Get Started</a>
       `;
     }
   }
@@ -134,11 +134,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <div id="searchDefaultTrending" style="padding:18px 20px;">
           <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px;">Popular Trending Topics:</div>
           <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
-            <a href="latest.html?q=AI" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#ArtificialIntelligence</a>
-            <a href="latest.html?q=technology" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Technology</a>
-            <a href="latest.html?q=business" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Business</a>
-            <a href="latest.html?q=science" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Science</a>
-            <a href="latest.html?q=india" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#India</a>
+            <a href="/latest.html?q=AI" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#ArtificialIntelligence</a>
+            <a href="/latest.html?q=technology" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Technology</a>
+            <a href="/latest.html?q=business" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Business</a>
+            <a href="/latest.html?q=science" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Science</a>
+            <a href="/latest.html?q=india" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#India</a>
           </div>
         </div>
 
@@ -190,14 +190,14 @@ document.addEventListener('DOMContentLoaded', () => {
             headerSearchDropdown.innerHTML = `
               <div style="padding:16px;text-align:center;">
                 <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">No matching articles found for "${sanitize(q)}"</div>
-                <a href="latest.html?q=${encodeURIComponent(q)}" style="font-size:11.5px;color:var(--accent);font-weight:700;text-decoration:none;">Search entire archive &rarr;</a>
+                <a href="/latest.html?q=${encodeURIComponent(q)}" style="font-size:11.5px;color:var(--accent);font-weight:700;text-decoration:none;">Search entire archive &rarr;</a>
               </div>
             `;
             return;
           }
 
           headerSearchDropdown.innerHTML = items.map(a => `
-            <a href="article/${encodeURIComponent(a.id)}" class="search-dropdown-item">
+            <a href="/article/${encodeURIComponent(a.id)}" class="search-dropdown-item">
               <div class="search-dropdown-thumb">
                 <img src="${a.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=100&q=80'}" alt="${sanitize(a.title)}" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=100&q=80'" />
               </div>
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </a>
           `).join('') + `
             <div class="search-dropdown-footer">
-              <a href="latest.html?q=${encodeURIComponent(q)}">View all results for "${sanitize(q)}" &rarr;</a>
+              <a href="/latest.html?q=${encodeURIComponent(q)}">View all results for "${sanitize(q)}" &rarr;</a>
             </div>
           `;
         } catch (err) {
@@ -349,14 +349,14 @@ document.addEventListener('DOMContentLoaded', () => {
               globalSearchResults.innerHTML = `
                 <div style="padding:24px 16px;text-align:center;">
                   <div style="font-size:13px;color:#94A3B8;margin-bottom:8px;">No matching verified articles found for "${sanitize(query)}"</div>
-                  <a href="latest.html?q=${encodeURIComponent(query)}" style="font-size:12px;color:#00F59B;font-weight:600;text-decoration:none;">Search entire archive &rarr;</a>
+                  <a href="/latest.html?q=${encodeURIComponent(query)}" style="font-size:12px;color:#00F59B;font-weight:600;text-decoration:none;">Search entire archive &rarr;</a>
                 </div>
               `;
               return;
             }
 
             globalSearchResults.innerHTML = articles.map(art => `
-              <a href="article/${encodeURIComponent(art.id)}" style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'">
+              <a href="/article/${encodeURIComponent(art.id)}" style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'">
                 <div style="width:40px;height:40px;border-radius:6px;background:var(--bg-surface-3);overflow:hidden;flex-shrink:0;">
                   <img src="${art.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'" />
                 </div>
@@ -371,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </a>
             `).join('') + `
               <div style="padding:10px 16px;background:var(--bg-surface-2);text-align:center;">
-                <a href="latest.html?q=${encodeURIComponent(query)}" style="font-size:12px;color:var(--accent);font-weight:600;text-decoration:none;">View all results for "${sanitize(query)}" &rarr;</a>
+                <a href="/latest.html?q=${encodeURIComponent(query)}" style="font-size:12px;color:var(--accent);font-weight:600;text-decoration:none;">View all results for "${sanitize(query)}" &rarr;</a>
               </div>
             `;
           } catch (err) {
@@ -417,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       sidebar.innerHTML = `
         <div class="flex items-center justify-between mb-4 pb-3" style="border-bottom: 1px solid var(--border);">
-          <a href="home.html" class="logo" style="text-decoration:none;">
+          <a href="/home.html" class="logo" style="text-decoration:none;">
             <span>SAMACHAR</span><span class="logo-dot"></span>
           </a>
           <button id="closeSidebarBtn" class="btn btn-icon btn-ghost" style="padding:6px;border-radius:50%;" title="Close Menu">
@@ -432,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:13px;font-weight:700;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sanitize(curUser.username || 'Reader')}</div>
-              <a href="profile.html" style="font-size:11px;color:var(--accent);text-decoration:none;font-weight:600;">View Profile & Settings &rarr;</a>
+              <a href="/profile.html" style="font-size:11px;color:var(--accent);text-decoration:none;font-weight:600;">View Profile & Settings &rarr;</a>
             </div>
           </div>
         ` : `
@@ -440,66 +440,66 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:4px;">Truth-First Journalism</div>
             <p style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;line-height:1.5;">Sign in to save bookmarks and unlock customized wire feeds.</p>
             <div class="flex items-center gap-2">
-              <a href="login.html" class="btn btn-primary btn-sm" style="flex:1;text-align:center;justify-content:center;padding:5px 8px;font-size:12px;">Sign In</a>
-              <a href="register.html" class="btn btn-secondary btn-sm" style="flex:1;text-align:center;justify-content:center;padding:5px 8px;font-size:12px;">Register</a>
+              <a href="/login.html" class="btn btn-primary btn-sm" style="flex:1;text-align:center;justify-content:center;padding:5px 8px;font-size:12px;">Sign In</a>
+              <a href="/register.html" class="btn btn-secondary btn-sm" style="flex:1;text-align:center;justify-content:center;padding:5px 8px;font-size:12px;">Register</a>
             </div>
           </div>
         `}
 
         <div style="font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;padding:0 4px;">Main Feeds</div>
         <div class="flex flex-col gap-1 mb-4" id="sidebarLinks">
-          <a href="home.html" class="sidebar-nav-item ${(curPage === 'home.html' && !curCat) ? 'active' : ''}">
+          <a href="/home.html" class="sidebar-nav-item ${(curPage === 'home.html' && !curCat) ? 'active' : ''}">
             <span>Top Stories</span>
           </a>
-          <a href="latest.html" class="sidebar-nav-item ${(curPage === 'latest.html' && !curCat) ? 'active' : ''}">
+          <a href="/latest.html" class="sidebar-nav-item ${(curPage === 'latest.html' && !curCat) ? 'active' : ''}">
             <span>All News & Wire Feed</span>
           </a>
-          <a href="factcheck.html" class="sidebar-nav-item ${curPage === 'factcheck.html' ? 'active' : ''}">
+          <a href="/factcheck.html" class="sidebar-nav-item ${curPage === 'factcheck.html' ? 'active' : ''}">
             <span>Fact Check Workbench</span>
           </a>
-          <a href="trending.html" class="sidebar-nav-item ${curPage === 'trending.html' ? 'active' : ''}">
+          <a href="/trending.html" class="sidebar-nav-item ${curPage === 'trending.html' ? 'active' : ''}">
             <span>Trending Wire Stories</span>
           </a>
-          <a href="bookmarks.html" class="sidebar-nav-item ${curPage === 'bookmarks.html' ? 'active' : ''}">
+          <a href="/bookmarks.html" class="sidebar-nav-item ${curPage === 'bookmarks.html' ? 'active' : ''}">
             <span>Saved Bookmarks</span>
           </a>
         </div>
 
         <div style="font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;padding:0 4px;">News Desks & Channels</div>
         <div class="flex flex-col gap-1 mb-4">
-          <a href="latest.html?cat=world" class="sidebar-nav-item ${curCat === 'world' ? 'active' : ''}">
+          <a href="/latest.html?cat=world" class="sidebar-nav-item ${curCat === 'world' ? 'active' : ''}">
             <span>World Affairs</span>
           </a>
-          <a href="latest.html?cat=technology" class="sidebar-nav-item ${curCat === 'technology' ? 'active' : ''}">
+          <a href="/latest.html?cat=technology" class="sidebar-nav-item ${curCat === 'technology' ? 'active' : ''}">
             <span>Tech & AI</span>
           </a>
-          <a href="latest.html?cat=india" class="sidebar-nav-item ${curCat === 'india' ? 'active' : ''}">
+          <a href="/latest.html?cat=india" class="sidebar-nav-item ${curCat === 'india' ? 'active' : ''}">
             <span>India & Regional</span>
           </a>
-          <a href="latest.html?cat=business" class="sidebar-nav-item ${curCat === 'business' ? 'active' : ''}">
+          <a href="/latest.html?cat=business" class="sidebar-nav-item ${curCat === 'business' ? 'active' : ''}">
             <span>Markets & Economy</span>
           </a>
-          <a href="latest.html?cat=science" class="sidebar-nav-item ${curCat === 'science' ? 'active' : ''}">
+          <a href="/latest.html?cat=science" class="sidebar-nav-item ${curCat === 'science' ? 'active' : ''}">
             <span>Science & Space</span>
           </a>
-          <a href="latest.html?cat=health" class="sidebar-nav-item ${curCat === 'health' ? 'active' : ''}">
+          <a href="/latest.html?cat=health" class="sidebar-nav-item ${curCat === 'health' ? 'active' : ''}">
             <span>Health & Medicine</span>
           </a>
-          <a href="latest.html?cat=sports" class="sidebar-nav-item ${curCat === 'sports' ? 'active' : ''}">
+          <a href="/latest.html?cat=sports" class="sidebar-nav-item ${curCat === 'sports' ? 'active' : ''}">
             <span>Sports</span>
           </a>
-          <a href="latest.html?cat=entertainment" class="sidebar-nav-item ${curCat === 'entertainment' ? 'active' : ''}">
+          <a href="/latest.html?cat=entertainment" class="sidebar-nav-item ${curCat === 'entertainment' ? 'active' : ''}">
             <span>Entertainment</span>
           </a>
         </div>
 
         <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border);">
           <div class="flex items-center justify-between text-xs text-secondary mb-3">
-            <a href="about.html" class="hover-accent" style="color:var(--text-secondary);text-decoration:none;">About</a>
+            <a href="/about.html" class="hover-accent" style="color:var(--text-secondary);text-decoration:none;">About</a>
             <span>·</span>
-            <a href="privacy.html" class="hover-accent" style="color:var(--text-secondary);text-decoration:none;">Privacy</a>
+            <a href="/privacy.html" class="hover-accent" style="color:var(--text-secondary);text-decoration:none;">Privacy</a>
             <span>·</span>
-            <a href="terms.html" class="hover-accent" style="color:var(--text-secondary);text-decoration:none;">Terms</a>
+            <a href="/terms.html" class="hover-accent" style="color:var(--text-secondary);text-decoration:none;">Terms</a>
           </div>
           ${curUser ? `
             <button onclick="logoutUser()" class="btn btn-secondary btn-sm w-full" style="justify-content:center;gap:6px;">
@@ -601,7 +601,7 @@ document.addEventListener('DOMContentLoaded', () => {
     nav.className = 'mobile-bottom-nav';
     nav.setAttribute('aria-label', 'Mobile Navigation');
     nav.innerHTML = `
-      <a href="home.html" class="mobile-nav-item ${activePage === 'home.html' ? 'active' : ''}">
+      <a href="/home.html" class="mobile-nav-item ${activePage === 'home.html' ? 'active' : ''}">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
           <path d="M6 6h10M6 10h10M6 14h6"/>
@@ -609,14 +609,14 @@ document.addEventListener('DOMContentLoaded', () => {
         <span>Stories</span>
         <div class="nav-indicator"></div>
       </a>
-      <a href="latest.html" class="mobile-nav-item ${(activePage === 'latest.html' || activePage === 'trending.html') ? 'active' : ''}">
+      <a href="/latest.html" class="mobile-nav-item ${(activePage === 'latest.html' || activePage === 'trending.html') ? 'active' : ''}">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
         </svg>
         <span>Wire</span>
         <div class="nav-indicator"></div>
       </a>
-      <a href="factcheck.html" class="mobile-nav-item ${activePage === 'factcheck.html' ? 'active' : ''}">
+      <a href="/factcheck.html" class="mobile-nav-item ${activePage === 'factcheck.html' ? 'active' : ''}">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           <path d="m9 12 2 2 4-4"/>
@@ -624,14 +624,14 @@ document.addEventListener('DOMContentLoaded', () => {
         <span>Truth</span>
         <div class="nav-indicator"></div>
       </a>
-      <a href="bookmarks.html" class="mobile-nav-item ${activePage === 'bookmarks.html' ? 'active' : ''}">
+      <a href="/bookmarks.html" class="mobile-nav-item ${activePage === 'bookmarks.html' ? 'active' : ''}">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
         </svg>
         <span>Saved</span>
         <div class="nav-indicator"></div>
       </a>
-      <a href="profile.html" class="mobile-nav-item ${activePage === 'profile.html' ? 'active' : ''}">
+      <a href="/profile.html" class="mobile-nav-item ${activePage === 'profile.html' ? 'active' : ''}">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
