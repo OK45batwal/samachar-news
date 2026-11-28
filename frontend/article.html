@@ -1258,7 +1258,10 @@
 
       } catch (err) {
         document.getElementById('articleTitle').textContent = 'Article Not Found';
-        document.getElementById('articleBody').innerHTML = `<p class="text-danger">Failed to load article: ${err.message}</p>`;
+        const errP = document.createElement('p');
+        errP.className = 'text-danger';
+        errP.textContent = `Failed to load article: ${err.message}`;
+        document.getElementById('articleBody').replaceChildren(errP);
       }
     });
   </script>

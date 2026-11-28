@@ -7,6 +7,7 @@ Validates:
 4. CSS & JS asset inclusions.
 """
 import glob
+import json
 import os
 import re
 import sys
@@ -63,6 +64,24 @@ for file_path in HTML_FILES:
     # 7. Stale hosting domain
     if "samachar-news-2026.web.app" in content:
         ERRORS.append(f"[{rel_name}] Still references the retired Firebase host.")
+
+# 8. Manifest icon paths check
+manifest_path = os.path.join(FRONTEND_DIR, "manifest.json")
+if not os.path.exists(manifest_path):
+    ERRORS.append("[manifest.json] Missing manifest.json in frontend directory.")
+else:
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as mf:
+            manifest_data = json.load(mf)
+        for icon in manifest_data.get("icons", []):
+            src = icon.get("src", "")
+            if not src or src.startswith(("http://", "https://", "//")):
+                continue
+            icon_file = os.path.join(FRONTEND_DIR, src.lstrip("/"))
+            if not os.path.exists(icon_file):
+                ERRORS.append(f"[manifest.json] Missing icon file: {src}")
+    except json.JSONDecodeError as exc:
+        ERRORS.append(f"[manifest.json] Invalid JSON: {exc}")
 
 print(f"✅ Audited {len(HTML_FILES)} pages.")
 

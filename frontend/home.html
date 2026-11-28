@@ -408,12 +408,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Auth Guard: Require login to access main news feed
-      if (!isAuthenticated()) {
-        window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
-        return;
-      }
-
       const urlParams = new URLSearchParams(window.location.search);
       currentCategory = urlParams.get('cat') || '';
 
@@ -435,8 +429,9 @@
       window.switchCategory = switchCategory;
 
       document.querySelectorAll('#mainChannelBar .category-link').forEach(btn => {
-        if (btn.tagName === 'BUTTON') {
-          btn.addEventListener('click', () => {
+        if (btn.tagName === 'BUTTON' || btn.hasAttribute('data-cat')) {
+          btn.addEventListener('click', (e) => {
+            if (btn.tagName === 'A') e.preventDefault();
             switchCategory(btn.getAttribute('data-cat') || '');
           });
         }

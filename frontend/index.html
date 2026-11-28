@@ -425,9 +425,10 @@
           badgeLabel = 'DEVELOPING';
         }
 
+        const sourcesCount = Array.isArray(res.corroborated_sources) ? res.corroborated_sources.length : 0;
         const meta = [
           Number.isFinite(cred) ? `${cred}% score` : '',
-          res.corroborating_count ? `${res.corroborating_count} sources` : ''
+          sourcesCount ? `${sourcesCount} sources` : ''
         ].filter(Boolean).join(' · ');
 
         box.innerHTML = `
@@ -437,12 +438,15 @@
               <span class="text-xs font-mono text-muted">${meta}</span>
             </div>
             <p class="text-sm mb-2" style="color: var(--text-primary); line-height: 1.5;">"${sanitize(text)}"</p>
-            <p class="text-xs text-secondary mb-3" style="line-height: 1.6;">${sanitize(res.explanation || 'No explanation was returned for this claim.')}</p>
+            <p class="text-xs text-secondary mb-3" style="line-height: 1.6;">${sanitize(res.analysis || 'No analysis was returned for this claim.')}</p>
             <a href="/factcheck.html" class="text-xs text-accent hover:underline">Open in the fact-check page &rarr;</a>
           </div>
         `;
       } catch (err) {
-        box.innerHTML = `<div class="text-xs text-danger p-3">Error executing claim verification: ${err.message}</div>`;
+        const errDiv = document.createElement('div');
+        errDiv.className = 'text-xs text-danger p-3';
+        errDiv.textContent = `Error executing claim verification: ${err.message}`;
+        box.replaceChildren(errDiv);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Check →';

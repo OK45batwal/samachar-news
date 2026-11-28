@@ -285,7 +285,7 @@
         document.getElementById('resultAnalysisText').textContent = res.analysis;
         document.getElementById('scorecardCred').textContent = `${res.credibility_score}%`;
         document.getElementById('scorecardSens').textContent = `${res.sensationalism_score}%`;
-        document.getElementById('scorecardSources').textContent = res.corroborated_sources?.length || 4;
+        document.getElementById('scorecardSources').textContent = res.corroborated_sources?.length ?? 0;
 
         const badge = document.getElementById('resultVerdictBadge');
         if (res.credibility_score >= 80) {
