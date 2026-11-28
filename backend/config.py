@@ -29,6 +29,7 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = "*"
     API_DOMAIN: str = os.getenv("API_DOMAIN", "http://localhost:8000")
+    SITE_URL: str = os.getenv("SITE_URL", "https://samachar-news.antideploy.app").rstrip("/")
     SENTRY_DSN: str = ""
     PROMETHEUS_ENABLED: bool = False
 

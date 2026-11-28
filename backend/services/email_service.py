@@ -55,7 +55,7 @@ Your 6-digit account verification code is: {otp_code}
 This code is valid for 10 minutes. If you did not request this account registration, please ignore this email.
 
 — The Samachar Intelligence Team
-https://samachar-news-2026.web.app
+{settings.SITE_URL}
 """
 
     html_content = f"""
@@ -122,7 +122,7 @@ Or visit: {reset_url}
 This token will expire in 1 hour. If you did not request this, please disregard this email.
 
 — The Samachar Intelligence Team
-https://samachar-news-2026.web.app
+{settings.SITE_URL}
 """
 
     html_content = f"""

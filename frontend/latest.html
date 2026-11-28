@@ -17,8 +17,11 @@
   <meta name="theme-color" content="#08090C" />
   <meta name="google-site-verification" content="y1yKC726BkRyIqH8XwTVOD4KXPL0Yxa5A4QhDcxMl4k" />
   <meta name="google-site-verification" content="google37ad5f54b5d08314" />
-  <link rel="canonical" href="https://samachar-news-2026.web.app/latest.html" />
+  <link rel="canonical" href="https://samachar-news.antideploy.app/latest.html" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
   <link rel="stylesheet" href="/assets/css/variables.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/style.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/layout.css?v=12.0" />
@@ -31,6 +34,7 @@
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
 
   <!-- Top Utility Bar -->
   <div class="header-topbar hide-mobile">
@@ -68,11 +72,11 @@
       </div>
 
       <!-- Interactive Header Search Bar -->
-      <div class="header-search-bar" id="headerSearchBarContainer">
+      <div class="header-search-bar" id="headerSearchBarContainer" role="search">
         <div class="search-box-inner">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="search-box-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" />
-          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear">✕</button>
+          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" aria-label="Search news, facts and topics" />
+          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear" aria-label="Clear search">✕</button>
           <kbd class="search-box-kbd hide-mobile">⌘K</kbd>
         </div>
         <div id="headerSearchDropdown" class="header-search-dropdown" style="display:none;"></div>
@@ -105,7 +109,7 @@
   </header>
 
   <!-- Main Container -->
-  <main class="container py-8">
+  <main id="mainContent" class="container py-8">
     
     <!-- Channel / Search Intelligence Banner - Minimalist Editorial Bar -->
     <div class="card p-6 mb-6" style="background:var(--bg-surface-1);border-color:var(--border);">
@@ -185,7 +189,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Samachar News Intelligence. All rights reserved.</span>
-        <span class="hide-mobile text-muted">Accredited Wires: Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
+        <span class="hide-mobile text-muted">Sources include Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
       </div>
     </div>
   </footer>
@@ -202,7 +206,7 @@
     let searchQuery = '';
 
     const CHANNEL_METADATA = {
-      'world': { title: 'World Geopolitics & International Affairs', desc: 'Diplomatic developments, global treaties, and international intelligence verified by Reuters & AP.', badge: 'WORLD CHANNEL' },
+      'world': { title: 'World Geopolitics & International Affairs', desc: 'Diplomatic developments, global treaties and international reporting from named wires.', badge: 'WORLD CHANNEL' },
       'technology': { title: 'Technology & AI Frontier', desc: 'Breakthroughs in photonic semiconductors, transformer architectures, and computing infrastructure.', badge: 'TECH & AI' },
       'india': { title: 'India & Regional Policy', desc: 'National governance, renewable energy missions, and macroeconomic policy across India.', badge: 'INDIA CHANNEL' },
       'business': { title: 'Business, Markets & Economy', desc: 'Central bank actions, multilateral cross-border settlements, and corporate finance audits.', badge: 'BUSINESS & MARKETS' },
@@ -288,7 +292,7 @@
           document.getElementById('loadMoreBtn').style.display = 'none';
         }
       } catch (err) {
-        grid.innerHTML = `<div class="text-danger p-4 w-full" style="grid-column: 1 / -1">Error: ${err.message}</div>`;
+        renderFeedError(grid, err.message, () => fetchStories(false));
       }
     }
 

@@ -217,7 +217,7 @@ samachar-news/
 │   ├── factcheck.html    # Interactive claim verification workbench
 │   ├── login.html        # Clean sign in with brute-force protection
 │   ├── register.html     # Multi-factor OTP account registration
-│   ├── bookmarks.html    # Saved research archive & offline reading list
+│   ├── bookmarks.html    # Saved research archive and reading list
 │   ├── profile.html      # Reader preferences, telemetry, & permanent delete account
 │   ├── article.html      # Editorial reading view with audio narrator & wire links
 │   ├── trending.html     # High-velocity verified stories
@@ -227,9 +227,11 @@ samachar-news/
 │   └── 404.html          # Fallback error route
 ├── scripts/
 │   ├── cron_ingest.py    # 24x7 multi-wire RSS ingester & dataset exporter
+│   ├── set_site_url.py   # Rewrite absolute site URLs after a domain move
+│   ├── rotate_admin.py   # Rotate an account password and invalidate sessions
+│   ├── backup_db.py      # Consistent SQLite/Postgres backup
 │   └── ui_audit.py       # Automated UI structure & navigation audit script
-├── tests/                # 19 Pytest unit and integration test suites
-├── firebase.json         # Firebase Hosting & security headers configuration
+├── tests/                # Pytest unit and integration test suites
 └── package.json          # Vite bundler, scripts, and test runner
 ```
 
@@ -248,6 +250,29 @@ This project is hosted as a unified full-stack container on **Antideploy** ([htt
 # Run full local verification before deploying
 npm test
 ```
+
+### Domain and URL configuration
+
+`SITE_URL` is the single source of truth for absolute links in email, RSS and sitemaps. After a domain move, run:
+
+```bash
+SITE_URL=https://example.com python -m scripts.set_site_url
+SITE_URL=https://example.com python -m scripts.cron_ingest   # regenerate sitemaps/RSS
+```
+
+Per-article pages are served at `/article/{id}` with server-rendered title, description, canonical, Open Graph and `NewsArticle` JSON-LD. The old `/article.html?id=` URLs still work.
+
+### Credential rotation and backups
+
+```bash
+# Rotate a password and invalidate existing sessions
+python -m scripts.rotate_admin --email admin@samachar.news --password 'new-secret'
+
+# Consistent backup (SQLite online backup or pg_dump)
+python -m scripts.backup_db
+```
+
+For Postgres, keep the host's automated backups enabled as the primary recovery path and store `python -m scripts.backup_db` output off-host.
 
 ---
 

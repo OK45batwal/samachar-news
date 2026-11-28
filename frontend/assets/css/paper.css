@@ -916,3 +916,96 @@ html { scroll-behavior: smooth; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Accessibility: skip link ---------- */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 4000;
+  padding: 10px 16px;
+  background: var(--bg-surface-1);
+  color: var(--text-primary);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+}
+
+/* ---------- Article reading tools ---------- */
+.reading-tools {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.reading-tools .btn {
+  border-radius: 0;
+  min-width: 36px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.reading-tools .btn + .btn { border-left: 1px solid var(--border); }
+
+/* ---------- Related coverage ---------- */
+.related-coverage-list { display: grid; }
+.related-coverage-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.related-coverage-item:first-child { border-top: 0; padding-top: 0; }
+.related-coverage-item:last-child { padding-bottom: 0; }
+.related-coverage-title {
+  font-family: var(--font-editorial);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.related-coverage-item:hover .related-coverage-title { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .related-coverage-item { grid-template-columns: auto minmax(0, 1fr); }
+  .related-coverage-item > .text-xs { grid-column: 2; }
+  .reading-tools { display: none; }
+}
+
+/* ---------- Honest offline / error states ---------- */
+.snapshot-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 3500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--developing);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.snapshot-banner .btn { padding: 2px 8px; }
+.feed-state {
+  max-width: 460px;
+  margin: 28px auto;
+  padding: 28px;
+  text-align: center;
+}
+.feed-state .btn { margin: 0 auto; }

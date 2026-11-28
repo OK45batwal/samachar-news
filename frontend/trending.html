@@ -15,6 +15,9 @@
   <title>Trending News & High-Impact Wire Stories — Samachar</title>
   <meta name="description" content="Top trending real-world stories ranked by global readership and credibility metrics." />
   <meta name="theme-color" content="#08090C" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
   <link rel="stylesheet" href="/assets/css/variables.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/style.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/layout.css?v=12.0" />
@@ -27,6 +30,7 @@
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
 
   <!-- Top Utilities Bar -->
   <div class="header-topbar hide-mobile">
@@ -68,11 +72,11 @@
       </div>
 
       <!-- Interactive Header Search Bar -->
-      <div class="header-search-bar" id="headerSearchBarContainer">
+      <div class="header-search-bar" id="headerSearchBarContainer" role="search">
         <div class="search-box-inner">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="search-box-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" />
-          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear">✕</button>
+          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" aria-label="Search news, facts and topics" />
+          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear" aria-label="Clear search">✕</button>
           <kbd class="search-box-kbd hide-mobile">⌘K</kbd>
         </div>
         <div id="headerSearchDropdown" class="header-search-dropdown" style="display:none;"></div>
@@ -104,7 +108,7 @@
   </header>
 
   <!-- Main Container -->
-  <main class="container py-8">
+  <main id="mainContent" class="container py-8">
     <div class="flex items-center justify-between mb-6 pb-4 border-bottom" style="flex-wrap: wrap; gap: 12px;">
       <div>
         <div class="flex items-center gap-2 mb-1">
@@ -183,12 +187,12 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Samachar News Intelligence. All rights reserved.</span>
-        <span class="hide-mobile text-muted">Accredited Wires: Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
+        <span class="hide-mobile text-muted">Sources include Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
       </div>
     </div>
   </footer>
 
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
 
   <script src="/assets/js/env.js?v=1"></script>
   <script src="/assets/js/api.js?v=12.0"></script>
@@ -245,7 +249,7 @@
                   <span>${timeAgo(lead.published_at)}</span>
                 </div>
                 <h2 class="story-row-title" style="font-size: clamp(24px, 3vw, 38px);">
-                  <a href="article.html?id=${leadId}">${sanitize(lead.title)}</a>
+                  <a href="article/${leadId}">${sanitize(lead.title)}</a>
                 </h2>
                 <p class="story-row-summary">${sanitize(lead.summary || '')}</p>
                 <div class="story-row-foot">
@@ -254,12 +258,12 @@
                     <button onclick="handleSaveBookmark(${leadId})" class="btn btn-ghost btn-sm" title="Bookmark" aria-label="Bookmark story">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                     </button>
-                    <a href="article.html?id=${leadId}" class="btn btn-ghost btn-sm">Read &rarr;</a>
+                    <a href="article/${leadId}" class="btn btn-ghost btn-sm">Read &rarr;</a>
                   </div>
                 </div>
               </div>
-              <a href="article.html?id=${leadId}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
-                <img src="${leadImg}" alt="${sanitize(lead.title)}" onerror="this.onerror=null;this.src=getCategoryDefaultImage('world')" />
+              <a href="article/${leadId}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
+                <img src="${leadImg}" alt="${sanitize(lead.title)}" decoding="async" onerror="this.onerror=null;this.src=getCategoryDefaultImage('world')" />
               </a>
             </article>
           `;
@@ -281,7 +285,7 @@
         }
       } catch (err) {
         spotlight.style.display = 'none';
-        grid.innerHTML = `<div class="p-4 text-danger w-full" style="grid-column:1/-1">Failed to load trending news: ${err.message}</div>`;
+        renderFeedError(grid, err.message, loadTrendingNews);
       }
     }
 

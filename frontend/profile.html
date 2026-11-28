@@ -16,6 +16,9 @@
   <meta name="description" content="Manage your reading preferences and account settings." />
   <meta name="theme-color" content="#08090C" />
   <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
   <link rel="stylesheet" href="/assets/css/variables.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/style.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/layout.css?v=12.0" />
@@ -31,6 +34,7 @@
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
 
   <!-- Top Utility Bar -->
   <div class="header-topbar hide-mobile">
@@ -68,11 +72,11 @@
       </div>
 
       <!-- Interactive Header Search Bar -->
-      <div class="header-search-bar" id="headerSearchBarContainer">
+      <div class="header-search-bar" id="headerSearchBarContainer" role="search">
         <div class="search-box-inner">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="search-box-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" />
-          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear">✕</button>
+          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" aria-label="Search news, facts and topics" />
+          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear" aria-label="Clear search">✕</button>
           <kbd class="search-box-kbd hide-mobile">⌘K</kbd>
         </div>
         <div id="headerSearchDropdown" class="header-search-dropdown" style="display:none;"></div>
@@ -106,7 +110,7 @@
   </header>
 
   <!-- Main Profile Container -->
-  <main class="container py-8" style="max-width: 860px; margin: 24px auto 64px;">
+  <main id="mainContent" class="container py-8" style="max-width: 860px; margin: 24px auto 64px;">
     
     <!-- User Hero Card -->
     <div class="card p-6 mb-6 animate-scale-in" style="background: linear-gradient(135deg, var(--bg-surface-1) 0%, var(--bg-surface-2) 100%); border-color: var(--border-light); box-shadow: var(--shadow-md);">
@@ -239,12 +243,12 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Samachar News Intelligence. All rights reserved.</span>
-        <span class="hide-mobile text-muted">Accredited Wires: Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
+        <span class="hide-mobile text-muted">Sources include Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
       </div>
     </div>
   </footer>
 
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
 
   <script src="/assets/js/env.js?v=1"></script>
   <script src="/assets/js/api.js?v=12.0"></script>

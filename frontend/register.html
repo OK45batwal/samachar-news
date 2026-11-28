@@ -16,9 +16,12 @@
   <title>Create Account (6-Digit OTP Verification) — Samachar Truth Intelligence</title>
   <meta name="description" content="Secure 6-digit email OTP verification for new reader account registration." />
   <meta name="google-site-verification" content="google37ad5f54b5d08314" />
-  <link rel="canonical" href="https://samachar-news-2026.web.app/register.html" />
+  <link rel="canonical" href="https://samachar-news.antideploy.app/register.html" />
   <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
   <link rel="stylesheet" href="/assets/css/variables.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/style.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/layout.css?v=12.0" />
@@ -58,6 +61,7 @@
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
 </head>
 <body style="min-height: 100vh; background: var(--bg-base); margin: 0; padding: 0;">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
 
   <div class="auth-split-layout">
     
@@ -100,7 +104,7 @@
     </div>
 
     <!-- Right Column: Registration Card with 2 Stages -->
-    <div class="auth-form-container">
+    <div class="auth-form-container" id="mainContent">
       <div class="auth-card-inner" style="width: 100%; max-width: 440px;">
         
         <div class="flex items-center justify-between mb-6">
@@ -212,7 +216,7 @@
 
   </div>
 
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
 
   <script src="/assets/js/env.js?v=1"></script>
   <script>

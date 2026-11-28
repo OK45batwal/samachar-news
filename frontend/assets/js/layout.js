@@ -12,6 +12,22 @@ function sanitize(str) {
   document.documentElement.setAttribute('data-theme', saved);
 })();
 
+// Tell the reader when the page is showing the bundled snapshot instead of the live API.
+function showSnapshotBanner() {
+  if (document.getElementById('snapshotBanner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'snapshotBanner';
+  banner.className = 'snapshot-banner';
+  banner.innerHTML = `
+    <span>Showing the last saved news snapshot.</span>
+    <button type="button" class="btn btn-ghost btn-sm">Retry</button>
+  `;
+  banner.querySelector('button')?.addEventListener('click', () => window.location.reload());
+  document.body.appendChild(banner);
+}
+window.addEventListener('samachar:snapshot', showSnapshotBanner);
+if (window.SAMACHAR_USING_SNAPSHOT) showSnapshotBanner();
+
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Live Date display
   const dateEl = document.getElementById('currentDateDisplay');
@@ -90,12 +106,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 0. Service Worker Registration for PWA caching
-  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    });
-  }
+  // Service worker intentionally not registered: the app has no offline
+  // cache. /sw.js remains as a one-time self-purge for older clients.
 
   // 5. Universal Search Command Palette & Modal
   let searchOverlay = document.getElementById('searchOverlay');
@@ -185,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
 
           headerSearchDropdown.innerHTML = items.map(a => `
-            <a href="article.html?id=${encodeURIComponent(a.id)}" class="search-dropdown-item">
+            <a href="article/${encodeURIComponent(a.id)}" class="search-dropdown-item">
               <div class="search-dropdown-thumb">
                 <img src="${a.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=100&q=80'}" alt="${sanitize(a.title)}" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=100&q=80'" />
               </div>
@@ -344,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             globalSearchResults.innerHTML = articles.map(art => `
-              <a href="article.html?id=${encodeURIComponent(art.id)}" style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'">
+              <a href="article/${encodeURIComponent(art.id)}" style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'">
                 <div style="width:40px;height:40px;border-radius:6px;background:var(--bg-surface-3);overflow:hidden;flex-shrink:0;">
                   <img src="${art.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'" />
                 </div>

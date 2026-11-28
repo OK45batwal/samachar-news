@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 # Ensure project root is in sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+from backend.config import settings
 from backend.database import async_session, init_db
 from backend.models.models import Article, Category, Source
 from backend.seed import seed_database
@@ -122,22 +123,22 @@ def update_sitemap_xml(top_articles: list):
     cutoff_48h = today_dt - timedelta(hours=48)
 
     static_urls = [
-        ("https://samachar-news-2026.web.app/", "always", "1.0"),
-        ("https://samachar-news-2026.web.app/home.html", "always", "0.95"),
-        ("https://samachar-news-2026.web.app/latest.html", "hourly", "0.90"),
-        ("https://samachar-news-2026.web.app/trending.html", "hourly", "0.85"),
-        ("https://samachar-news-2026.web.app/factcheck.html", "daily", "0.85"),
-        ("https://samachar-news-2026.web.app/latest.html?cat=world", "hourly", "0.80"),
-        ("https://samachar-news-2026.web.app/latest.html?cat=technology", "hourly", "0.80"),
-        ("https://samachar-news-2026.web.app/latest.html?cat=india", "hourly", "0.80"),
-        ("https://samachar-news-2026.web.app/latest.html?cat=business", "hourly", "0.80"),
-        ("https://samachar-news-2026.web.app/latest.html?cat=science", "hourly", "0.80"),
-        ("https://samachar-news-2026.web.app/latest.html?cat=health", "hourly", "0.80"),
-        ("https://samachar-news-2026.web.app/latest.html?cat=sports", "hourly", "0.75"),
-        ("https://samachar-news-2026.web.app/latest.html?cat=entertainment", "hourly", "0.75"),
-        ("https://samachar-news-2026.web.app/about.html", "monthly", "0.60"),
-        ("https://samachar-news-2026.web.app/privacy.html", "monthly", "0.50"),
-        ("https://samachar-news-2026.web.app/terms.html", "monthly", "0.50"),
+        (f"{settings.SITE_URL}/", "always", "1.0"),
+        (f"{settings.SITE_URL}/home.html", "always", "0.95"),
+        (f"{settings.SITE_URL}/latest.html", "hourly", "0.90"),
+        (f"{settings.SITE_URL}/trending.html", "hourly", "0.85"),
+        (f"{settings.SITE_URL}/factcheck.html", "daily", "0.85"),
+        (f"{settings.SITE_URL}/latest.html?cat=world", "hourly", "0.80"),
+        (f"{settings.SITE_URL}/latest.html?cat=technology", "hourly", "0.80"),
+        (f"{settings.SITE_URL}/latest.html?cat=india", "hourly", "0.80"),
+        (f"{settings.SITE_URL}/latest.html?cat=business", "hourly", "0.80"),
+        (f"{settings.SITE_URL}/latest.html?cat=science", "hourly", "0.80"),
+        (f"{settings.SITE_URL}/latest.html?cat=health", "hourly", "0.80"),
+        (f"{settings.SITE_URL}/latest.html?cat=sports", "hourly", "0.75"),
+        (f"{settings.SITE_URL}/latest.html?cat=entertainment", "hourly", "0.75"),
+        (f"{settings.SITE_URL}/about.html", "monthly", "0.60"),
+        (f"{settings.SITE_URL}/privacy.html", "monthly", "0.50"),
+        (f"{settings.SITE_URL}/terms.html", "monthly", "0.50"),
     ]
 
     # -------------------------------------------------------------
@@ -161,7 +162,7 @@ def update_sitemap_xml(top_articles: list):
         pub_date = (art.get("published_at") or today_str)[:10]
         sitemap_lines.extend([
             '  <url>',
-            f'    <loc>https://samachar-news-2026.web.app/article.html?id={art_id}</loc>',
+            f'    <loc>{settings.SITE_URL}/article/{art_id}</loc>',
             f'    <lastmod>{pub_date}</lastmod>',
             '    <changefreq>daily</changefreq>',
             '    <priority>0.75</priority>',
@@ -202,7 +203,7 @@ def update_sitemap_xml(top_articles: list):
             pub_date_tag = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
             news_lines.extend([
                 '  <url>',
-                f'    <loc>https://samachar-news-2026.web.app/article.html?id={art_id}</loc>',
+                f'    <loc>{settings.SITE_URL}/article/{art_id}</loc>',
                 '    <news:news>',
                 '      <news:publication>',
                 '        <news:name>Samachar News Intelligence</news:name>',
@@ -228,17 +229,17 @@ def update_sitemap_xml(top_articles: list):
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
         '  <channel>',
         '    <title>Samachar — Truth-First Real-Time News Wire</title>',
-        '    <link>https://samachar-news-2026.web.app/</link>',
+        f'    <link>{settings.SITE_URL}/</link>',
         '    <description>Autonomous real-time news intelligence and fact verification network.</description>',
         '    <language>en</language>',
-        '    <atom:link href="https://samachar-news-2026.web.app/rss.xml" rel="self" type="application/rss+xml"/>',
+        f'    <atom:link href="{settings.SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>',
         f'    <lastBuildDate>{today_dt.strftime("%a, %d %b %Y %H:%M:%S GMT")}</lastBuildDate>',
     ]
     for art in top_articles[:30]:
         art_id = art.get("id")
         title = html.escape(art.get("title") or "")
         summary = html.escape(art.get("summary") or "")
-        link = f"https://samachar-news-2026.web.app/article.html?id={art_id}"
+        link = f"{settings.SITE_URL}/article/{art_id}"
         rss_lines.extend([
             '    <item>',
             f'      <title>{title}</title>',

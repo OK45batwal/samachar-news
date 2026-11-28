@@ -18,7 +18,7 @@
   <meta name="google-site-verification" content="y1yKC726BkRyIqH8XwTVOD4KXPL0Yxa5A4QhDcxMl4k" />
   <meta name="google-site-verification" content="google37ad5f54b5d08314" />
   <meta name="google-site-verification" content="google37ad5f54b5d08314.html" />
-  <link rel="canonical" href="https://samachar-news-2026.web.app/" />
+  <link rel="canonical" href="https://samachar-news.antideploy.app/" />
   
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   
@@ -27,8 +27,8 @@
   <meta property="og:site_name" content="Samachar News Intelligence" />
   <meta property="og:title" content="Samachar — Wire-first news, grouped by story" />
   <meta property="og:description" content="Wire reporting grouped by story, with sources and claims shown as recorded." />
-  <meta property="og:url" content="https://samachar-news-2026.web.app/" />
-  <meta property="og:image" content="https://samachar-news-2026.web.app/assets/icons/favicon.svg" />
+  <meta property="og:url" content="https://samachar-news.antideploy.app/" />
+  <meta property="og:image" content="https://samachar-news.antideploy.app/assets/icons/favicon.svg" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Google Search Console & Schema.org Structured Data -->
@@ -38,31 +38,31 @@
     "@graph": [
       {
         "@type": "NewsMediaOrganization",
-        "@id": "https://samachar-news-2026.web.app/#organization",
+        "@id": "https://samachar-news.antideploy.app/#organization",
         "name": "Samachar News Intelligence",
-        "url": "https://samachar-news-2026.web.app/",
-        "logo": "https://samachar-news-2026.web.app/assets/icons/favicon.svg",
+        "url": "https://samachar-news.antideploy.app/",
+        "logo": "https://samachar-news.antideploy.app/assets/icons/favicon.svg",
         "sameAs": [
           "https://github.com/OK45batwal/samachar-news"
         ],
-        "publishingPrinciples": "https://samachar-news-2026.web.app/about.html",
-        "correctionsPolicy": "https://samachar-news-2026.web.app/about.html",
-        "diversityPolicy": "https://samachar-news-2026.web.app/about.html"
+        "publishingPrinciples": "https://samachar-news.antideploy.app/about.html",
+        "correctionsPolicy": "https://samachar-news.antideploy.app/about.html",
+        "diversityPolicy": "https://samachar-news.antideploy.app/about.html"
       },
       {
         "@type": "WebSite",
-        "@id": "https://samachar-news-2026.web.app/#website",
-        "url": "https://samachar-news-2026.web.app/",
+        "@id": "https://samachar-news.antideploy.app/#website",
+        "url": "https://samachar-news.antideploy.app/",
         "name": "Samachar",
         "description": "Autonomous truth-first news intelligence platform",
         "publisher": {
-          "@id": "https://samachar-news-2026.web.app/#organization"
+          "@id": "https://samachar-news.antideploy.app/#organization"
         },
         "potentialAction": {
           "@type": "SearchAction",
           "target": {
             "@type": "EntryPoint",
-            "urlTemplate": "https://samachar-news-2026.web.app/latest.html?q={search_term_string}"
+            "urlTemplate": "https://samachar-news.antideploy.app/latest.html?q={search_term_string}"
           },
           "query-input": "required name=search_term_string"
         }
@@ -71,6 +71,9 @@
   }
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
   <link rel="stylesheet" href="/assets/css/variables.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/style.css?v=12.0" />
   <link rel="stylesheet" href="/assets/css/layout.css?v=12.0" />
@@ -83,6 +86,7 @@
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
 </head>
 <body class="page-landing">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
 
   <!-- Top Utilities Bar -->
   <div class="header-topbar hide-mobile">
@@ -134,11 +138,11 @@
       </div>
 
       <!-- Interactive Header Search Bar -->
-      <div class="header-search-bar" id="headerSearchBarContainer">
+      <div class="header-search-bar" id="headerSearchBarContainer" role="search">
         <div class="search-box-inner">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="search-box-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" />
-          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear">✕</button>
+          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" aria-label="Search news, facts and topics" />
+          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear" aria-label="Clear search">✕</button>
           <kbd class="search-box-kbd hide-mobile">⌘K</kbd>
         </div>
         <div id="headerSearchDropdown" class="header-search-dropdown" style="display:none;"></div>
@@ -155,7 +159,7 @@
   </header>
 
   <!-- Hero Section with Ambient Aurora Mesh -->
-  <section class="landing-hero-wrapper">
+  <section class="landing-hero-wrapper" id="mainContent">
     <div class="landing-hero-grid-overlay"></div>
     <div class="container" style="max-width: 980px; position: relative; z-index: 2; text-align: center;">
       
@@ -361,7 +365,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Samachar News Intelligence. All rights reserved.</span>
-        <span class="hide-mobile text-muted">Accredited Wires: Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
+        <span class="hide-mobile text-muted">Sources include Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
       </div>
     </div>
   </footer>
@@ -455,7 +459,7 @@
           const tickerItems = articles.slice(0, 10).map(a => {
             const b = getTruthBadge(a);
             return `
-            <a href="article.html?id=${Number(a.id) || 0}" class="landing-ticker-item">
+            <a href="article/${Number(a.id) || 0}" class="landing-ticker-item">
               <span class="badge ${b.badgeClass}">${b.badgeLabel}</span>
               <strong style="color:var(--text-primary);">${sanitize(a.source_name || a.source?.name || 'Wire')}:</strong>
               <span>${sanitize(a.title)}</span>

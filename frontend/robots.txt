@@ -14,6 +14,7 @@ Disallow: /api/admin/
 
 User-agent: Googlebot-News
 Allow: /
+Allow: /article
 Allow: /article.html
 Allow: /latest.html
 Allow: /trending.html
@@ -35,7 +36,7 @@ Disallow: /api/auth/
 Disallow: /api/admin/
 
 # Google Search Console Sitemaps & Feeds
-Sitemap: https://samachar-news-2026.web.app/sitemap.xml
-Sitemap: https://samachar-news-2026.web.app/sitemap-news.xml
-Sitemap: https://samachar-news-2026.web.app/rss.xml
+Sitemap: https://samachar-news.antideploy.app/sitemap.xml
+Sitemap: https://samachar-news.antideploy.app/sitemap-news.xml
+Sitemap: https://samachar-news.antideploy.app/rss.xml
 

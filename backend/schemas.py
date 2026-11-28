@@ -77,8 +77,8 @@ class ArticleOut(BaseModel):
     view_count: int = 0
     sentiment_score: int = 0
     fact_check_status: str = "verified"
-    credibility_score: int = 88
-    sensationalism_score: int = 12
+    credibility_score: Optional[int] = None
+    sensationalism_score: Optional[int] = None
     key_claims: List[Dict[str, Any]] = []
     corroborating_sources: List[str] = []
     bias_spectrum: str = "Neutral Analytic"

@@ -53,6 +53,17 @@ for file_path in HTML_FILES:
         if not os.path.exists(target_path):
             ERRORS.append(f"[{rel_name}] Broken navigation link to: {href_file}")
 
+    # 6. Accessibility landmarks and skip link
+    if rel_name not in ("404.html",):
+        if 'class="skip-link"' not in content:
+            WARNINGS.append(f"[{rel_name}] Missing skip-to-content link.")
+        if 'id="mainContent"' not in content:
+            WARNINGS.append(f"[{rel_name}] Missing #mainContent landmark target.")
+
+    # 7. Stale hosting domain
+    if "samachar-news-2026.web.app" in content:
+        ERRORS.append(f"[{rel_name}] Still references the retired Firebase host.")
+
 print(f"✅ Audited {len(HTML_FILES)} pages.")
 
 if WARNINGS:

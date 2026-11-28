@@ -227,6 +227,11 @@ async function request(endpoint, options = {}) {
     try {
       const liveArticles = await fetchNewsData();
       if (liveArticles && liveArticles.length) {
+        if (!isLocalDev) {
+          // The live API did not answer; the page is showing the bundled snapshot.
+          window.SAMACHAR_USING_SNAPSHOT = true;
+          window.dispatchEvent(new CustomEvent('samachar:snapshot'));
+        }
         const url = new URL('http://localhost' + endpoint);
         const cat = (url.searchParams.get('category') || '').toLowerCase();
         const q = (url.searchParams.get('q') || '').toLowerCase();
@@ -234,7 +239,7 @@ async function request(endpoint, options = {}) {
         let list = liveArticles.map(a => ({
           ...a,
           category: { name: a.category_name, slug: a.category_name.toLowerCase() },
-          source: { name: a.source_name, reliability_score: a.credibility_score || 95 }
+          source: { name: a.source_name, reliability_score: a.credibility_score ?? null }
         }));
 
         if (cat) {
@@ -288,7 +293,7 @@ async function request(endpoint, options = {}) {
     ];
   }
   if (endpoint.startsWith('/api/news/stats')) {
-    return { total_articles: 156, verified_articles: 148, active_sources: 28, truth_index_avg: 96, countries_covered: 150 };
+    return { total_articles: null, verified_articles: null, active_sources: null, truth_index_avg: null, countries_covered: null };
   }
   if (endpoint.startsWith('/api/bookmarks/')) {
     const raw = localStorage.getItem('samachar_local_bookmarks') || '[]';
@@ -302,28 +307,30 @@ async function request(endpoint, options = {}) {
 async function getArticles(params = {}) {
   const isLocalDev = isLocalDevHost();
   const apiBase = getApiBase();
-  if (apiBase) {
-    try {
-      const query = new URLSearchParams();
-      if (params.category) query.set('category', params.category);
-      if (params.q) query.set('q', params.q);
-      if (params.verified_only) query.set('verified_only', 'true');
-      if (params.sort) query.set('sort', params.sort);
-      if (params.page) query.set('page', params.page);
-      if (params.limit) query.set('limit', params.limit);
-      const res = await fetch(`${apiBase}/api/news/?${query.toString()}`, { signal: AbortSignal.timeout(isLocalDev ? 1500 : 8000) });
-      if (res.ok) return await res.json();
-    } catch (_) {}
-  }
+  try {
+    const query = new URLSearchParams();
+    if (params.category) query.set('category', params.category);
+    if (params.q) query.set('q', params.q);
+    if (params.verified_only) query.set('verified_only', 'true');
+    if (params.sort) query.set('sort', params.sort);
+    if (params.page) query.set('page', params.page);
+    if (params.limit) query.set('limit', params.limit);
+    const res = await fetch(`${apiBase}/api/news/?${query.toString()}`, { signal: AbortSignal.timeout(isLocalDev ? 1500 : 8000) });
+    if (res.ok) return await res.json();
+  } catch (_) {}
 
   // Load from live real-world news dataset
   try {
     const rawList = await fetchNewsData();
     if (rawList && rawList.length) {
+      if (!isLocalDev) {
+        window.SAMACHAR_USING_SNAPSHOT = true;
+        window.dispatchEvent(new CustomEvent('samachar:snapshot'));
+      }
       let list = rawList.map(a => ({
         ...a,
         category: { name: a.category_name, slug: (a.category_name || '').toLowerCase() },
-        source: { name: a.source_name, reliability_score: a.credibility_score || 95 }
+        source: { name: a.source_name, reliability_score: a.credibility_score ?? null }
       }));
 
       // Sort strictly by published date descending so freshest news is always first
@@ -358,6 +365,10 @@ async function getArticles(params = {}) {
 
 async function getArticleById(id) {
   try {
+    return await request(`/api/news/${id}`);
+  } catch (_) {}
+
+  try {
     const list = await fetchNewsData();
     if (list && list.length) {
       const found = list.find(a => String(a.id) === String(id) || a.slug === id);
@@ -365,7 +376,7 @@ async function getArticleById(id) {
         return {
           ...found,
           category: { name: found.category_name, slug: (found.category_name || '').toLowerCase() },
-          source: { name: found.source_name, reliability_score: found.credibility_score || 95 }
+          source: { name: found.source_name, reliability_score: found.credibility_score ?? null }
         };
       }
     }
@@ -385,7 +396,7 @@ async function getTrending(limit = 6) {
       return list.slice(0, limit).map(a => ({
         ...a,
         category: { name: a.category_name, slug: (a.category_name || '').toLowerCase() },
-        source: { name: a.source_name, reliability_score: a.credibility_score || 95 }
+        source: { name: a.source_name, reliability_score: a.credibility_score ?? null }
       }));
     }
   } catch (_) {}
@@ -401,7 +412,7 @@ async function getVerifiedArticles(limit = 6) {
       return list.filter(a => (a.credibility_score || 0) >= 80).slice(0, limit).map(a => ({
         ...a,
         category: { name: a.category_name, slug: (a.category_name || '').toLowerCase() },
-        source: { name: a.source_name, reliability_score: a.credibility_score || 95 }
+        source: { name: a.source_name, reliability_score: a.credibility_score ?? null }
       }));
     }
   } catch (_) {}
@@ -759,8 +770,6 @@ async function getArticleCognitiveDepths(articleId, fallbackArticle = null) {
   const text = `${art.summary || ''} ${art.content || ''}`.trim();
   const sentences = text.split(/(?<=[.!?])\s+/).filter(s => s.length > 20);
   const claims = art.key_claims || [];
-  const cred = art.credibility_score || 88;
-
   const takeaways = [];
   if (claims.length) {
     claims.slice(0, 3).forEach(c => takeaways.push(c.claim || ''));
@@ -773,7 +782,7 @@ async function getArticleCognitiveDepths(articleId, fallbackArticle = null) {
   if (!takeaways.length) takeaways.push(art.title || 'Verified news reporting.');
 
   const metricMatch = text.match(/(\d+(?:\.\d+)?%?|\$\d+(?:\.\d+)?(?:\s*(?:million|billion|trillion))?|\b\d+\s*(?:crore|lakh)\b)/i);
-  const keyMetric = metricMatch ? metricMatch[0] : `${cred}% Corroborated`;
+  const keyMetric = metricMatch ? metricMatch[0] : 'No metric in this dispatch';
 
   const cat = (art.category?.name || art.category_name || '').toLowerCase();
   let gains = "General public transparency, institutional oversight";
@@ -822,7 +831,7 @@ async function getArticleCognitiveDepths(articleId, fallbackArticle = null) {
       takeaways: takeaways,
       key_metric: keyMetric,
       primary_source: art.source?.name || art.source_name || "Verified Wire",
-      credibility_score: cred
+      credibility_score: art.credibility_score ?? null
     },
     brief: {
       reading_time: "90 sec",
@@ -856,53 +865,14 @@ async function askArticleQuestion(articleId, question, selectedContext = null, f
     if (res && res.answer) return res;
   } catch (_) {}
 
-  // Client-side Fallback Copilot
+  // Honest fallback: only the copilot service can answer questions.
   const art = fallbackArticle || {};
-  const qLower = (question || '').toLowerCase();
-  const title = art.title || 'Breaking Story';
-  const source = art.source?.name || art.source_name || 'Wire Service';
-  const claims = art.key_claims || [];
-  const cred = art.credibility_score || 88;
-
-  let answer = "";
-  let evidenceTag = "Context-Bounded Article Copilot";
-  let highlightedClaim = selectedContext || (claims[0]?.claim) || title;
-
-  if (qLower.includes('counter') || qLower.includes('critic') || qLower.includes('skeptic') || qLower.includes('disagree')) {
-    answer = `While ${source} reports that ${title}, critics and industry analysts raise 3 reservations:\n` +
-      `1. **Execution Risk:** Unforeseen regulatory bottlenecks and implementation hurdles.\n` +
-      `2. **Alternative Interpretations:** Competing analysts suggest the immediate impact may be overstated.\n` +
-      `3. **Data Verification:** Preliminary figures still require verification across upcoming quarterly audits.`;
-    evidenceTag = "Skeptical & Counter-Perspective Analysis";
-  } else if (qLower.includes('affect me') || qLower.includes('impact') || qLower.includes('wallet') || qLower.includes('taxes') || qLower.includes('citizen')) {
-    answer = `Here is how this development touches your daily routine:\n` +
-      `• **Practical Impact:** Look for adjustments in consumer pricing, service availability, or regional regulations.\n` +
-      `• **Economic Ripple:** May influence industry hiring standards and institutional investment.\n` +
-      `• **Actionable Advice:** Keep an eye on official follow-up announcements over the next 30 to 60 days.`;
-    evidenceTag = "Personalized Impact Assessment";
-  } else if (qLower.includes('eli5') || qLower.includes('simple') || qLower.includes('analogy') || qLower.includes('plain english')) {
-    answer = `**In Plain English:** A significant event has taken place that redefines how institutions or technology operates.\n\n` +
-      `**Analogy:** Think of upgrading from an old flashlight to a stadium floodlight—suddenly details that were completely hidden are crystal clear to everyone in the arena.`;
-    evidenceTag = "ELI5 Layman Synthesis";
-  } else if (qLower.includes('evidence') || qLower.includes('source') || qLower.includes('proof') || qLower.includes('quote')) {
-    const claimList = claims.slice(0, 2).map(c => `«${c.claim}» (${c.status || 'Verified'})`).join('\n');
-    answer = `Primary Journalistic Evidence Corroborated:\n` +
-      `${claimList || `Attributed directly to primary dispatch from ${source}.`}\n\n` +
-      `• **Credibility Index:** ${cred}%\n` +
-      `• **Wire Corroboration:** Multi-source wire network verification.`;
-    evidenceTag = "Empirical Evidence & Primary Citations";
-  } else {
-    answer = `Based directly on verified reporting for *«${title}»*:\n\n` +
-      `${art.summary || 'The development has been confirmed across accredited wire networks with verified documentation.'}\n\n` +
-      `This dispatch is rated at ${cred}% corroboration via ${source}.`;
-  }
-
   return {
     question: question,
-    answer: answer,
-    highlighted_claim: highlightedClaim,
-    evidence_tag: evidenceTag,
-    confidence_score: cred
+    answer: 'The article copilot is unavailable right now. Use the original wire link on this page to read the full report.',
+    highlighted_claim: selectedContext || art.title || '',
+    evidence_tag: 'Copilot unavailable',
+    confidence_score: art.credibility_score ?? null
   };
 }
 
@@ -912,49 +882,14 @@ async function getArticlePerspectivePrism(articleId, fallbackArticle = null) {
     if (res && res.perspectives) return res;
   } catch (_) {}
 
-  const art = fallbackArticle || {};
-  const cat = art.category?.name || art.category_name || 'General';
-  const source = art.source?.name || art.source_name || 'Global Wire';
-  const supportingSources = (art.corroborating_sources || []).filter(Boolean);
-  const consensusScore = supportingSources.length >= 2
-    ? Math.min(45, 15 + supportingSources.length * 10)
-    : 0;
-
   return {
-    consensus_percentage: consensusScore,
-    consensus_points: supportingSources.length >= 2
-      ? [
-          `Reporting is attributed to ${supportingSources.length} sources: ${supportingSources.join(', ')}.`,
-          'This platform has not independently compared the full text of those reports.'
-        ]
-      : [
-          `Only one source (${source}) is attached to this story.`,
-          'Independent corroboration has not been established.'
-        ],
-    perspectives: [
-      {
-        cluster: "Wire-service analytical lens",
-        angle: "Empirical & Market Focus",
-        emphasis: "Analytical frame emphasising quantitative metrics and immediate economic and institutional consequences.",
-        omitted_nuance: "This lens may underweight grassroots sentiment and long-tail regional reactions."
-      },
-      {
-        cluster: "Public-broadcaster analytical lens",
-        angle: "Societal & Civic Context",
-        emphasis: "Analytical frame emphasising civic institutions, public sentiment, legislative oversight, and regional implications.",
-        omitted_nuance: "This lens may underweight high-frequency financial market fluctuations."
-      },
-      {
-        cluster: "Investigative analytical lens",
-        angle: "Structural & Longitudinal Analysis",
-        emphasis: "Analytical frame emphasising regulatory lobbying, environmental or labor implications, and historical precedent.",
-        omitted_nuance: "This lens typically publishes later than breaking wire alerts."
-      }
-    ],
+    consensus_percentage: 0,
+    consensus_points: ['Perspective analysis is unavailable right now. The source links above show the original reporting.'],
+    perspectives: [],
     omission_radar: {
-      wire_emphasis: `Focuses primarily on ${cat} developments and official government/corporate statements.`,
-      potential_blindspot: "Alternative grassroots perspectives and long-term indirect externalities.",
-      consensus_score: consensusScore
+      wire_emphasis: 'Not assessed.',
+      potential_blindspot: 'Not assessed.',
+      consensus_score: 0
     }
   };
 }
@@ -968,43 +903,10 @@ async function getArticlePersonalImpact(articleId, persona = "general", fallback
     if (res && res.takeaway) return res;
   } catch (_) {}
 
-  const art = fallbackArticle || {};
-  const cat = (art.category?.name || art.category_name || '').toLowerCase();
-  const p = (persona || 'general').toLowerCase();
-
-  let impactLevel = "Moderate";
-  let takeaway = `Adds significant context to the ongoing evolution of ${cat || 'news'}.`;
-  let action = "Stay tuned to verified follow-up reporting and official announcements.";
-  let score = 75;
-
-  if (p === 'developer' || p === 'tech_worker') {
-    impactLevel = (cat.includes('tech') || cat.includes('ai')) ? "High" : "Moderate";
-    takeaway = "Directly affects software workflows, architectural paradigms, and toolchain adoption.";
-    action = "Assess code dependencies, test new APIs, and prepare for updated industry benchmarks.";
-    score = (cat.includes('tech') || cat.includes('ai')) ? 92 : 65;
-  } else if (p === 'investor' || p === 'business') {
-    impactLevel = (cat.includes('market') || cat.includes('business')) ? "High" : "Moderate";
-    takeaway = "Shifts capital allocation vectors, valuation metrics, and regulatory compliance costs.";
-    action = "Review portfolio asset exposure and check upcoming earnings guidance.";
-    score = (cat.includes('market') || cat.includes('business')) ? 94 : 70;
-  } else if (p === 'consumer') {
-    impactLevel = cat.includes('tech') ? "Moderate" : "High";
-    takeaway = "Influences product availability, privacy standards, and retail pricing.";
-    action = "Check subscription costs, terms of service updates, or regional consumer advisory notices.";
-    score = 80;
-  } else if (p === 'student') {
-    impactLevel = cat.includes('science') ? "High" : "Moderate";
-    takeaway = "Introduces new literature, citation targets, and career opportunities.";
-    action = "Read original study papers and update research literature bibliographies.";
-    score = 85;
-  }
-
   return {
-    persona,
-    impact_level: impactLevel,
-    relevance_score: score,
-    takeaway,
-    action_item: action,
-    article_title: art.title || ''
+    relevance_score: null,
+    impact_level: 'Not assessed',
+    takeaway: 'Personal impact analysis is unavailable for this dispatch.',
+    action_item: ''
   };
 }
