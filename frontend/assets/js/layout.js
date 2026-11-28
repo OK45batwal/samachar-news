@@ -7,6 +7,16 @@ function sanitize(str) {
   }[m]));
 }
 
+function safeUrl(url) {
+  if (!url) return '';
+  try {
+    const parsed = new URL(url, window.location.origin);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+  } catch (_) {
+    return '';
+  }
+}
+
 (function() {
   const saved = localStorage.getItem('samachar_theme') || 'dark';
   document.documentElement.setAttribute('data-theme', saved);
@@ -199,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
           headerSearchDropdown.innerHTML = items.map(a => `
             <a href="/article/${encodeURIComponent(a.id)}" class="search-dropdown-item">
               <div class="search-dropdown-thumb">
-                <img src="${a.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=100&q=80'}" alt="${sanitize(a.title)}" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=100&q=80'" />
+                <img src="${safeUrl(a.image_url) || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=100&q=80'}" alt="${sanitize(a.title)}" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=100&q=80'" />
               </div>
               <div class="search-dropdown-info">
                 <div class="search-dropdown-title">${sanitize(a.title)}</div>
@@ -225,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'Enter') {
         const q = headerSearchInput.value.trim();
         if (q) {
-          window.location.href = `latest.html?q=${encodeURIComponent(q)}`;
+          window.location.href = `/latest.html?q=${encodeURIComponent(q)}`;
         }
       }
       if (e.key === 'Escape') {
@@ -358,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
             globalSearchResults.innerHTML = articles.map(art => `
               <a href="/article/${encodeURIComponent(art.id)}" style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'">
                 <div style="width:40px;height:40px;border-radius:6px;background:var(--bg-surface-3);overflow:hidden;flex-shrink:0;">
-                  <img src="${art.image_url || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'" />
+                  <img src="${safeUrl(art.image_url) || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'" />
                 </div>
                 <div style="flex:1;min-width:0;">
                   <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sanitize(art.title)}</div>
@@ -385,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'Enter') {
         const query = globalSearchInput.value.trim();
         if (query) {
-          window.location.href = `latest.html?q=${encodeURIComponent(query)}`;
+          window.location.href = `/latest.html?q=${encodeURIComponent(query)}`;
         }
       }
     });
@@ -548,7 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const activePage = (rawPath === '' || rawPath === 'index.html') ? 'home.html' : rawPath;
     document.querySelectorAll('.header nav a, .header-main nav a').forEach(link => {
       const href = link.getAttribute('href') || '';
-      if (href === activePage) {
+      if (href.replace(/^\//, '') === activePage) {
         link.classList.add('text-accent');
         link.classList.remove('text-secondary');
         link.style.color = 'var(--accent)';

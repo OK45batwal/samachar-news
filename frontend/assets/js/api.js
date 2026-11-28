@@ -46,6 +46,13 @@ function isLocalDevHost() {
   );
 }
 
+async function parseErrorDetail(res, fallbackMsg = '') {
+  const data = await res.json().catch(() => null);
+  if (data && typeof data.detail === 'string') return data.detail;
+  if (data && Array.isArray(data.detail) && data.detail[0]?.msg) return data.detail[0].msg;
+  return fallbackMsg || `Request failed (${res.status})`;
+}
+
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('samachar_token');
   const headers = {
@@ -64,16 +71,20 @@ async function request(endpoint, options = {}) {
 
   // Auth Endpoints Fallback Handling
   if (endpoint === '/api/auth/login' && options.method === 'POST') {
+    let res = null;
     try {
-      const res = await fetch(resolvedUrl, { ...options, headers });
-      if (res.ok) return await res.json();
+      res = await fetch(resolvedUrl, { ...options, headers });
     } catch (_) {}
 
-    if (allowNetworkFallback && fallbackUrl !== primaryUrl) {
+    if (!res && allowNetworkFallback && fallbackUrl !== primaryUrl) {
       try {
-        const fallbackRes = await fetch(fallbackUrl, { ...options, headers });
-        if (fallbackRes.ok) return await fallbackRes.json();
+        res = await fetch(fallbackUrl, { ...options, headers });
       } catch (_) {}
+    }
+
+    if (res) {
+      if (res.ok) return await res.json();
+      throw new Error(await parseErrorDetail(res, 'Authentication failed.'));
     }
 
     // Disallow mock auth token forgery in production deployments
@@ -101,16 +112,20 @@ async function request(endpoint, options = {}) {
   }
 
   if (endpoint === '/api/auth/register' && options.method === 'POST') {
+    let res = null;
     try {
-      const res = await fetch(resolvedUrl, { ...options, headers });
-      if (res.ok) return await res.json();
+      res = await fetch(resolvedUrl, { ...options, headers });
     } catch (_) {}
 
-    if (isLocalDev) {
+    if (!res && isLocalDev && fallbackUrl !== resolvedUrl) {
       try {
-        const fallbackRes = await fetch(fallbackUrl, { ...options, headers });
-        if (fallbackRes.ok) return await fallbackRes.json();
+        res = await fetch(fallbackUrl, { ...options, headers });
       } catch (_) {}
+    }
+
+    if (res) {
+      if (res.ok) return await res.json();
+      throw new Error(await parseErrorDetail(res, 'Registration failed.'));
     }
 
     if (!isLocalDev) {
@@ -132,94 +147,51 @@ async function request(endpoint, options = {}) {
     return registeredUser;
   }
 
-  // Auth Endpoints Fallback Handling
-  if (endpoint === '/api/auth/send-otp' && options.method === 'POST') {
-    const body = JSON.parse(options.body || '{}');
-    const email = body.email || 'reader@samachar.news';
-    const clientOtp = `${Math.floor(100000 + Math.random() * 900000)}`;
-    localStorage.setItem('samachar_pending_otp_' + email, JSON.stringify({
-      code: clientOtp,
-      full_name: body.full_name || email.split('@')[0],
-      password: body.password
-    }));
-
-    if (isLocalDev) {
-      try {
-        const fallbackRes = await fetch(fallbackUrl, { ...options, headers, signal: AbortSignal.timeout(1500) });
-        if (fallbackRes.ok) return await fallbackRes.json();
-      } catch (_) {}
-    }
-
-    if (!isLocalDev) {
-      throw new Error('OTP verification service is unreachable.');
-    }
-
-    return {
-      status: "success",
-      message: `Verification code sent to ${email}`
-    };
-  }
-
-  if (endpoint === '/api/auth/verify-otp' && options.method === 'POST') {
-    const body = JSON.parse(options.body || '{}');
-    const email = body.email || 'reader@samachar.news';
-    const pendingRaw = localStorage.getItem('samachar_pending_otp_' + email);
-    let fullName = email.split('@')[0].toUpperCase();
-    if (pendingRaw) {
-      try {
-        const parsed = JSON.parse(pendingRaw);
-        if (parsed.full_name) fullName = parsed.full_name;
-      } catch (_) {}
-    }
-
-    const user = {
-      id: 'usr_' + btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12),
-      email: email,
-      username: email.split('@')[0],
-      full_name: fullName,
-      role: 'user',
-      preferences: { theme: 'dark', verified_only: true }
-    };
-    const mockToken = 'samachar_jwt_' + btoa(JSON.stringify(user));
-
-    if (isLocalDev) {
-      try {
-        const fallbackRes = await fetch(fallbackUrl, { ...options, headers, signal: AbortSignal.timeout(1500) });
-        if (fallbackRes.ok) {
-          const data = await fallbackRes.json();
-          if (data.access_token) {
-            localStorage.setItem('samachar_token', data.access_token);
-            localStorage.setItem('samachar_user', JSON.stringify(data.user));
-          }
-          return data;
-        }
-      } catch (_) {}
-    }
-
-    localStorage.setItem('samachar_token', mockToken);
-    localStorage.setItem('samachar_user', JSON.stringify(user));
-    return {
-      access_token: mockToken,
-      token_type: 'bearer',
-      user: user
-    };
-  }
-
   // General API Request
+  let res = null;
+  let fetchErr = null;
   try {
-    const res = await fetch(resolvedUrl, { ...options, headers });
-    if (res.ok) return await res.json();
-    if (isLocalDev) {
-      const fallbackRes = await fetch(fallbackUrl, { ...options, headers });
-      if (fallbackRes.ok) return await fallbackRes.json();
-    }
+    res = await fetch(resolvedUrl, { ...options, headers });
   } catch (err) {
-    if (isLocalDev) {
-      try {
-        const fallbackRes = await fetch(fallbackUrl, { ...options, headers });
-        if (fallbackRes.ok) return await fallbackRes.json();
-      } catch (_) {}
+    fetchErr = err;
+  }
+
+  if (!res && isLocalDev && fallbackUrl !== resolvedUrl) {
+    try {
+      res = await fetch(fallbackUrl, { ...options, headers });
+      fetchErr = null;
+    } catch (err) {
+      fetchErr = err;
     }
+  }
+
+  if (res) {
+    if (res.ok) return await res.json();
+    throw new Error(await parseErrorDetail(res));
+  }
+
+  if (endpoint.startsWith('/api/news/categories')) {
+    return [
+      { id: 1, name: "World", slug: "world" },
+      { id: 2, name: "Technology", slug: "technology" },
+      { id: 3, name: "India", slug: "india" },
+      { id: 4, name: "Business", slug: "business" },
+      { id: 5, name: "Science", slug: "science" },
+      { id: 6, name: "Health", slug: "health" },
+      { id: 7, name: "Sports", slug: "sports" },
+      { id: 8, name: "Entertainment", slug: "entertainment" }
+    ];
+  }
+  if (endpoint.startsWith('/api/news/sources')) {
+    return [
+      { id: 1, name: "Reuters", country: "US", reliability_score: 98, bias_rating: "center" },
+      { id: 2, name: "Associated Press", country: "US", reliability_score: 98, bias_rating: "center" },
+      { id: 3, name: "BBC News", country: "UK", reliability_score: 96, bias_rating: "center-left" },
+      { id: 4, name: "The Hindu", country: "India", reliability_score: 93, bias_rating: "center-left" }
+    ];
+  }
+  if (endpoint.startsWith('/api/news/stats')) {
+    return { total_articles: null, verified_articles: null, active_sources: null, truth_index_avg: null, countries_covered: null };
   }
 
   // Real-Time Live News Data Provider
@@ -256,10 +228,10 @@ async function request(endpoint, options = {}) {
           return list.filter(a => (a.credibility_score || 0) >= 80).slice(0, 6);
         }
 
-        const idMatch = endpoint.match(/\/api\/news\/(\d+)/);
+        const idMatch = endpoint.match(/^\/api\/news\/(\d+)$/);
         if (idMatch) {
           const found = list.find(a => String(a.id) === idMatch[1]);
-          if (found) return found;
+          return found || null;
         }
 
         return { articles: list, total: list.length, page: 1, limit: 12 };
@@ -272,35 +244,12 @@ async function request(endpoint, options = {}) {
     }
     return { articles: FALLBACK_ARTICLES, total: FALLBACK_ARTICLES.length, page: 1, limit: 12 };
   }
-  if (endpoint.startsWith('/api/news/categories')) {
-    return [
-      { id: 1, name: "World", slug: "world" },
-      { id: 2, name: "Technology", slug: "technology" },
-      { id: 3, name: "India", slug: "india" },
-      { id: 4, name: "Business", slug: "business" },
-      { id: 5, name: "Science", slug: "science" },
-      { id: 6, name: "Health", slug: "health" },
-      { id: 7, name: "Sports", slug: "sports" },
-      { id: 8, name: "Entertainment", slug: "entertainment" }
-    ];
-  }
-  if (endpoint.startsWith('/api/news/sources')) {
-    return [
-      { id: 1, name: "Reuters", country: "US", reliability_score: 98, bias_rating: "center" },
-      { id: 2, name: "Associated Press", country: "US", reliability_score: 98, bias_rating: "center" },
-      { id: 3, name: "BBC News", country: "UK", reliability_score: 96, bias_rating: "center-left" },
-      { id: 4, name: "The Hindu", country: "India", reliability_score: 93, bias_rating: "center-left" }
-    ];
-  }
-  if (endpoint.startsWith('/api/news/stats')) {
-    return { total_articles: null, verified_articles: null, active_sources: null, truth_index_avg: null, countries_covered: null };
-  }
   if (endpoint.startsWith('/api/bookmarks/')) {
     const raw = localStorage.getItem('samachar_local_bookmarks') || '[]';
     return JSON.parse(raw);
   }
 
-  return { detail: 'Service initialized' };
+  throw fetchErr || new Error('Service unreachable');
 }
 
 // News Endpoints
@@ -365,7 +314,8 @@ async function getArticles(params = {}) {
 
 async function getArticleById(id) {
   try {
-    return await request(`/api/news/${id}`);
+    const res = await request(`/api/news/${id}`);
+    if (res && (res.id || res.title)) return res;
   } catch (_) {}
 
   try {
@@ -384,7 +334,7 @@ async function getArticleById(id) {
 
   const found = FALLBACK_ARTICLES.find(a => String(a.id) === String(id));
   if (found) return found;
-  return request(`/api/news/${id}`);
+  return null;
 }
 
 async function getTrending(limit = 6) {
@@ -530,16 +480,16 @@ async function getRecentFactChecks() {
 
 // Auth & Two-Stage Verification Endpoints
 async function sendOtpCode(email, password = null, fullName = null) {
-  return request('/api/auth/send-otp', {
+  return request('/api/auth/send-auth-otp', {
     method: 'POST',
-    body: JSON.stringify({ email, password, full_name: fullName }),
+    body: JSON.stringify({ email, name: fullName || 'Reader' }),
   });
 }
 
 async function verifyOtpCode(email, code) {
-  const data = await request('/api/auth/verify-otp', {
+  const data = await request('/api/auth/verify-auth-otp', {
     method: 'POST',
-    body: JSON.stringify({ email, code }),
+    body: JSON.stringify({ email, otp: code }),
   });
   if (data.access_token) {
     localStorage.setItem('samachar_token', data.access_token);

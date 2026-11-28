@@ -258,7 +258,7 @@ async function handleSaveBookmark(articleId, btnEl) {
     showToast('Please sign in to save bookmarks', 'error');
     setTimeout(() => { 
       const ret = encodeURIComponent(window.location.pathname + window.location.search);
-      window.location.href = `login.html?redirect=${ret}`; 
+      window.location.href = `/login.html?redirect=${ret}`; 
     }, 800);
     return;
   }

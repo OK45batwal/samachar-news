@@ -140,7 +140,7 @@
               <div class="form-group mb-4">
                 <label class="form-label">Password</label>
                 <div style="position: relative;">
-                  <input type="password" id="passwordInput" class="input" placeholder="Min. 6 characters" minlength="6" required autocomplete="new-password" />
+                  <input type="password" id="passwordInput" class="input" placeholder="Min. 8 characters" minlength="8" required autocomplete="new-password" />
                   <button type="button" id="togglePasswordBtn" class="btn btn-ghost btn-sm" style="position: absolute; right: 4px; top: 4px; padding: 4px 8px;" title="Show Password">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   </button>
@@ -287,56 +287,17 @@
 
     async function dispatchOtpToEmail(email, name) {
       const apiBase = getApiBase();
-      let sentViaBackend = false;
-
-      // 1. Dispatch through Backend Python Service
-      if (apiBase || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-        const url = (apiBase || 'http://localhost:8000') + '/api/auth/send-auth-otp';
-        try {
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, name }),
-            signal: AbortSignal.timeout(4000)
-          });
-          if (resp.ok) {
-            sentViaBackend = true;
-            console.log('Backend OTP service successfully dispatched code to inbox');
-          }
-        } catch (_) {}
+      const url = (apiBase || '') + '/api/auth/send-auth-otp';
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        throw new Error(data.detail || 'Could not send OTP code. Please try again.');
       }
-
-      // 2. Client-side fallback if backend unavailable
-      if (!sentViaBackend) {
-        generatedOtpSecret = String(Math.floor(100000 + Math.random() * 900000));
-        sessionStorage.setItem('samachar_auth_otp_' + email, generatedOtpSecret);
-
-        if (typeof emailjs !== 'undefined') {
-          try {
-            emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-            const templateParams = {
-              to_email: email,
-              email: email,
-              user_email: email,
-              recipient_email: email,
-              to_name: name,
-              name: name,
-              user_name: name,
-              otp_code: generatedOtpSecret,
-              otp: generatedOtpSecret,
-              code: generatedOtpSecret,
-              passcode: generatedOtpSecret,
-              message: `Your Samachar 6-digit verification code is: ${generatedOtpSecret}`,
-              time: new Date().toLocaleTimeString()
-            };
-            await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-            console.log('EmailJS fallback OTP successfully dispatched');
-          } catch (err) {
-            console.error('EmailJS delivery error:', err);
-          }
-        }
-      }
-
       showToast(`6-Digit OTP dispatched to ${email}. Please check your inbox!`, 'success');
     }
 
@@ -442,8 +403,8 @@
           return;
         }
 
-        if (password.length < 6) {
-          showToast('Password must be at least 6 characters.', 'error');
+        if (password.length < 8) {
+          showToast('Password must be at least 8 characters.', 'error');
           return;
         }
 
@@ -451,11 +412,23 @@
         btn.disabled = true;
         btn.textContent = 'Sending 6-Digit OTP...';
 
-        await dispatchOtpToEmail(email, fullName);
+        try {
+          await dispatchOtpToEmail(email, fullName);
+        } catch (err) {
+          showToast(err.message || 'Could not send OTP code.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Send 6-Digit OTP to Email →';
+          return;
+        }
 
         document.getElementById('registerStage1').style.display = 'none';
         document.getElementById('registerStage2').style.display = 'block';
-        document.getElementById('registerOtpTargetText').innerHTML = `We dispatched a 6-digit confirmation code to <strong>${email}</strong>. Please check your inbox and spam folder.`;
+        const otpTargetEl = document.getElementById('registerOtpTargetText');
+        otpTargetEl.textContent = 'We dispatched a 6-digit confirmation code to ';
+        const strongEmail = document.createElement('strong');
+        strongEmail.textContent = email;
+        otpTargetEl.appendChild(strongEmail);
+        otpTargetEl.appendChild(document.createTextNode('. Please check your inbox and spam folder.'));
 
         clearOtpBoxes();
         btn.disabled = false;
@@ -483,29 +456,27 @@
         let backendVerified = false;
         let backendError = null;
 
-        // Try backend verification first
-        if (apiBase || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-          const url = (apiBase || 'http://localhost:8000') + '/api/auth/verify-auth-otp';
-          try {
-            const resp = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: pendingRegistration.email, otp: enteredOtp }),
-              signal: AbortSignal.timeout(5000)
-            });
-            const data = await resp.json().catch(() => ({}));
-            if (resp.ok) {
-              backendVerified = true;
-            } else {
-              backendError = data.detail || 'Invalid OTP code. Please check your email.';
-            }
-          } catch (netErr) {
-            console.warn('Backend verification unreachable, fallback to local validation:', netErr);
+        // Strictly require backend OTP verification
+        const url = (apiBase || '') + '/api/auth/verify-auth-otp';
+        try {
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: pendingRegistration.email, otp: enteredOtp }),
+            signal: AbortSignal.timeout(5000)
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok) {
+            backendVerified = true;
+          } else {
+            backendError = data.detail || 'Invalid OTP code. Please check your email.';
           }
+        } catch (netErr) {
+          backendError = 'OTP verification service is unreachable. Please try again.';
         }
 
-        if (backendError) {
-          errEl.textContent = backendError;
+        if (!backendVerified) {
+          errEl.textContent = backendError || 'Invalid OTP code. Please check your email.';
           errEl.style.display = 'block';
           verifyBtn.disabled = false;
           verifyBtn.textContent = 'Verify OTP & Activate Account →';
@@ -513,25 +484,9 @@
           return;
         }
 
-        if (!backendVerified) {
-          // Client fallback check
-          const storedOtp = sessionStorage.getItem('samachar_auth_otp_' + pendingRegistration.email) || generatedOtpSecret;
-          if (storedOtp && enteredOtp !== storedOtp) {
-            errEl.textContent = 'Invalid OTP code. Please check your email and try again.';
-            errEl.style.display = 'block';
-            verifyBtn.disabled = false;
-            verifyBtn.textContent = 'Verify OTP & Activate Account →';
-            clearOtpBoxes();
-            return;
-          }
-        }
-
         try {
           const { fullName, email, password } = pendingRegistration;
-          const regBase = apiBase || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:8000' : '');
-          if (!regBase) {
-            throw new Error('Registration service is unavailable. Please try again later.');
-          }
+          const regBase = apiBase || '';
 
           const regRes = await fetch(regBase + '/api/auth/register', {
             method: 'POST',
@@ -539,7 +494,7 @@
             body: JSON.stringify({ email, password, full_name: fullName }),
           });
           const regData = await regRes.json().catch(() => ({}));
-          if (!regRes.ok && regRes.status !== 400) {
+          if (!regRes.ok) {
             throw new Error(regData.detail || 'Registration failed.');
           }
 

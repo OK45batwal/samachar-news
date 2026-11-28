@@ -171,7 +171,7 @@
 
       <div class="flex items-center justify-between pt-4 border-top" style="flex-wrap: wrap; gap: 12px;">
         <span class="text-xs text-muted">Preferences are synchronized with your active session</span>
-        <button type="button" class="btn btn-primary" onclick="if(typeof showToast==='function')showToast('Preferences saved successfully!', 'success')">
+        <button type="button" class="btn btn-primary" onclick="savePreferences()">
           Save Preferences
         </button>
       </div>
@@ -291,14 +291,18 @@
       }, 400);
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      // Set Date
-      const dateEl = document.getElementById('currentDateDisplay');
-      if (dateEl) {
-        const d = new Date();
-        dateEl.textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    function savePreferences() {
+      const editionEl = document.getElementById('editionSelect');
+      const speechRateEl = document.getElementById('speechRateSelect');
+      if (editionEl) localStorage.setItem('samachar_edition', editionEl.value);
+      if (speechRateEl) localStorage.setItem('samachar_speech_rate', speechRateEl.value);
+      if (typeof showToast === 'function') {
+        showToast('Preferences saved successfully!', 'success');
       }
+    }
 
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('samachar_token');
       let user = null;
       try {
         if (typeof getUser === 'function') {
@@ -308,14 +312,32 @@
           user = raw ? JSON.parse(raw) : null;
         }
       } catch (_) {}
-      
-      if (user) {
-        document.getElementById('profileName').textContent = user.full_name || user.username || 'Reader';
-        document.getElementById('profileEmail').textContent = user.email || 'reader@samachar.news';
-        const initial = (user.full_name || user.username || 'U')[0].toUpperCase();
-        document.getElementById('profileAvatar').textContent = initial;
-        document.getElementById('profileRole').textContent = (user.role === 'admin' ? 'EDITOR' : 'MEMBER');
+
+      if (!token || !user) {
+        window.location.href = '/login.html?redirect=/profile.html';
+        return;
       }
+
+      // Set Date
+      const dateEl = document.getElementById('currentDateDisplay');
+      if (dateEl) {
+        const d = new Date();
+        dateEl.textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      const savedEdition = localStorage.getItem('samachar_edition');
+      const editionEl = document.getElementById('editionSelect');
+      if (savedEdition && editionEl) editionEl.value = savedEdition;
+
+      const savedSpeechRate = localStorage.getItem('samachar_speech_rate');
+      const speechRateEl = document.getElementById('speechRateSelect');
+      if (savedSpeechRate && speechRateEl) speechRateEl.value = savedSpeechRate;
+
+      document.getElementById('profileName').textContent = user.full_name || user.username || 'Reader';
+      document.getElementById('profileEmail').textContent = user.email || 'reader@samachar.news';
+      const initial = (user.full_name || user.username || 'U')[0].toUpperCase();
+      document.getElementById('profileAvatar').textContent = initial;
+      document.getElementById('profileRole').textContent = (user.role === 'admin' ? 'EDITOR' : 'MEMBER');
 
       // Count bookmarks
       try {
