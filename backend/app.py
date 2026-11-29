@@ -9,7 +9,7 @@ from urllib.parse import urljoin
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -300,11 +300,17 @@ if os.path.exists(frontend_dir):
             )
 
 
+@app.get("/newsroom", include_in_schema=False)
+async def newsroom_redirect():
+    return RedirectResponse(url="/home.html", status_code=302)
+
+
 @app.get("/")
 async def api_root(request: Request):
-    accept = request.headers.get("accept", "")
+    accept = request.headers.get("accept", "").lower()
     index_file = os.path.join(frontend_dir, "index.html")
-    if "text/html" in accept and os.path.exists(index_file):
+    wants_json_only = "application/json" in accept and "text/html" not in accept
+    if os.path.exists(index_file) and not wants_json_only:
         return FileResponse(index_file)
 
     return {

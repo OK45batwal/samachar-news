@@ -20,6 +20,10 @@ WARNINGS = []
 
 print(f"🔍 Starting UI/UX Development Audit on {len(HTML_FILES)} HTML files...")
 
+for required_page in ("index.html", "home.html"):
+    if not os.path.exists(os.path.join(FRONTEND_DIR, required_page)):
+        ERRORS.append(f"[{required_page}] Missing required entrypoint HTML file.")
+
 for file_path in HTML_FILES:
     rel_name = os.path.basename(file_path)
     if rel_name.startswith("google") and rel_name.endswith(".html"):
@@ -45,7 +49,7 @@ for file_path in HTML_FILES:
         if "SAMACHAR" not in content:
             WARNINGS.append(f"[{rel_name}] Logo does not contain SAMACHAR text brand.")
 
-    # 5. Check internal href links
+    # 5. Check internal href links and local asset paths
     hrefs = re.findall(r'href=["\']([^"\']+\.html)(\?[^"\']*)?["\']', content)
     for href_file, _ in hrefs:
         if href_file.startswith(("http://", "https://", "//")):
@@ -53,6 +57,12 @@ for file_path in HTML_FILES:
         target_path = os.path.join(FRONTEND_DIR, href_file.lstrip("/"))
         if not os.path.exists(target_path):
             ERRORS.append(f"[{rel_name}] Broken navigation link to: {href_file}")
+
+    assets = re.findall(r'(?:href|src)=["\'](/assets/[^"\'?]+)(?:\?[^"\']*)?["\']', content)
+    for asset_path in assets:
+        target_asset = os.path.join(FRONTEND_DIR, asset_path.lstrip("/"))
+        if not os.path.exists(target_asset):
+            ERRORS.append(f"[{rel_name}] Missing referenced asset: {asset_path}")
 
     # 6. Accessibility landmarks and skip link
     if rel_name not in ("404.html",):
