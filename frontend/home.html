@@ -58,6 +58,7 @@
           Claim Verification Tool
         </a>
         <a href="/trending.html" class="text-secondary hover:text-accent">Trending Stories</a>
+        <a href="/" class="text-secondary hover:text-accent">Overview</a>
       </div>
     </div>
   </div>
@@ -135,18 +136,46 @@
 
     <!-- Front Page dateline -->
     <div class="front-page-bar" id="frontPageBar">
-      <span class="front-page-label">Front Page</span>
+      <span class="front-page-label">Front Page &middot; Top Stories Desk</span>
       <span class="front-page-date" id="frontPageDate"></span>
     </div>
 
     <!-- Truth Radar Bento Hero Spotlight (Shown on Top Stories) -->
     <section class="bento-hero" id="bentoHero">
       <div class="bento-main" id="heroMain">
-        <div class="skeleton w-full" style="height:380px"></div>
+        <div class="card-img-wrapper">
+          <div class="skeleton bento-main-img"></div>
+        </div>
+        <div class="bento-main-content">
+          <div class="skeleton skeleton-line" style="width:210px;height:13px;margin-bottom:14px;"></div>
+          <div class="skeleton skeleton-line" style="width:94%;height:34px;margin-bottom:10px;"></div>
+          <div class="skeleton skeleton-line" style="width:76%;height:34px;margin-bottom:16px;"></div>
+          <div class="skeleton skeleton-line" style="width:98%;height:16px;margin-bottom:8px;"></div>
+          <div class="skeleton skeleton-line" style="width:68%;height:16px;margin-bottom:16px;"></div>
+          <div class="skeleton skeleton-line" style="width:120px;height:13px;"></div>
+        </div>
       </div>
       <div class="bento-side" id="heroSide">
-        <div class="skeleton bento-side-card" style="height:175px"></div>
-        <div class="skeleton bento-side-card" style="height:175px"></div>
+        <div class="bento-side-card bento-side-skeleton">
+          <div>
+            <div class="skeleton skeleton-line" style="width:150px;height:12px;margin-bottom:12px;"></div>
+            <div class="skeleton skeleton-line" style="width:92%;height:20px;margin-bottom:8px;"></div>
+            <div class="skeleton skeleton-line" style="width:72%;height:20px;margin-bottom:12px;"></div>
+            <div class="skeleton skeleton-line" style="width:96%;height:14px;margin-bottom:6px;"></div>
+            <div class="skeleton skeleton-line" style="width:80%;height:14px;"></div>
+          </div>
+          <div class="skeleton skeleton-line" style="width:140px;height:12px;margin-top:16px;"></div>
+        </div>
+        <div class="bento-side-card bento-side-skeleton">
+          <div>
+            <div class="skeleton skeleton-line" style="width:150px;height:12px;margin-bottom:12px;"></div>
+            <div class="skeleton skeleton-line" style="width:88%;height:20px;margin-bottom:8px;"></div>
+            <div class="skeleton skeleton-line" style="width:68%;height:20px;margin-bottom:12px;"></div>
+            <div class="skeleton skeleton-line" style="width:94%;height:14px;margin-bottom:6px;"></div>
+            <div class="skeleton skeleton-line" style="width:75%;height:14px;"></div>
+          </div>
+          <div class="skeleton skeleton-line" style="width:140px;height:12px;margin-top:16px;"></div>
+        </div>
       </div>
     </section>
 
@@ -176,8 +205,37 @@
     </div>
 
     <!-- Main Feed Grid -->
-    <div id="newsGrid" class="news-grid">
-      <!-- Injected dynamically via JS -->
+    <div id="newsGrid" class="news-grid" aria-busy="true">
+      <div class="story-row story-row-skeleton">
+        <div class="story-row-main">
+          <div class="skeleton skeleton-line" style="width:200px;height:13px;margin-bottom:12px;"></div>
+          <div class="skeleton skeleton-line" style="width:88%;height:26px;margin-bottom:10px;"></div>
+          <div class="skeleton skeleton-line" style="width:96%;height:15px;margin-bottom:6px;"></div>
+          <div class="skeleton skeleton-line" style="width:72%;height:15px;margin-bottom:16px;"></div>
+          <div class="skeleton skeleton-line" style="width:130px;height:13px;"></div>
+        </div>
+        <div class="story-row-thumb skeleton"></div>
+      </div>
+      <div class="story-row story-row-skeleton">
+        <div class="story-row-main">
+          <div class="skeleton skeleton-line" style="width:180px;height:13px;margin-bottom:12px;"></div>
+          <div class="skeleton skeleton-line" style="width:82%;height:26px;margin-bottom:10px;"></div>
+          <div class="skeleton skeleton-line" style="width:94%;height:15px;margin-bottom:6px;"></div>
+          <div class="skeleton skeleton-line" style="width:66%;height:15px;margin-bottom:16px;"></div>
+          <div class="skeleton skeleton-line" style="width:120px;height:13px;"></div>
+        </div>
+        <div class="story-row-thumb skeleton"></div>
+      </div>
+      <div class="story-row story-row-skeleton">
+        <div class="story-row-main">
+          <div class="skeleton skeleton-line" style="width:210px;height:13px;margin-bottom:12px;"></div>
+          <div class="skeleton skeleton-line" style="width:90%;height:26px;margin-bottom:10px;"></div>
+          <div class="skeleton skeleton-line" style="width:92%;height:15px;margin-bottom:6px;"></div>
+          <div class="skeleton skeleton-line" style="width:70%;height:15px;margin-bottom:16px;"></div>
+          <div class="skeleton skeleton-line" style="width:140px;height:13px;"></div>
+        </div>
+        <div class="story-row-thumb skeleton"></div>
+      </div>
     </div>
 
   </main>
@@ -218,6 +276,7 @@
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">Platform</h4>
           <div class="footer-links">
+            <a href="/">Overview</a>
             <a href="/profile.html">Account Profile</a>
             <a href="/about.html">About Samachar</a>
             <a href="/privacy.html">Privacy Policy</a>
@@ -279,10 +338,27 @@
       }
     }
 
+    function renderStoryRowSkeletons(count = 6) {
+      const widths = ['88%', '82%', '91%', '79%', '86%', '84%'];
+      return Array.from({ length: count }, (_, idx) => `
+        <div class="story-row story-row-skeleton">
+          <div class="story-row-main">
+            <div class="skeleton skeleton-line" style="width:190px;height:13px;margin-bottom:12px;"></div>
+            <div class="skeleton skeleton-line" style="width:${widths[idx % widths.length]};height:26px;margin-bottom:10px;"></div>
+            <div class="skeleton skeleton-line" style="width:95%;height:15px;margin-bottom:6px;"></div>
+            <div class="skeleton skeleton-line" style="width:70%;height:15px;margin-bottom:16px;"></div>
+            <div class="skeleton skeleton-line" style="width:130px;height:13px;"></div>
+          </div>
+          <div class="story-row-thumb skeleton"></div>
+        </div>
+      `).join('');
+    }
+
     async function loadNews() {
       updateCategoryUI();
       const grid = document.getElementById('newsGrid');
-      grid.innerHTML = Array(6).fill('<div class="skeleton" style="height:120px"></div>').join('');
+      grid.setAttribute('aria-busy', 'true');
+      grid.innerHTML = renderStoryRowSkeletons(6);
 
       try {
         const res = await getArticles({
@@ -323,6 +399,8 @@
         }
       } catch (err) {
         renderFeedError(grid, err.message, loadNews);
+      } finally {
+        grid.setAttribute('aria-busy', 'false');
       }
     }
 
@@ -360,7 +438,7 @@
 
       heroMain.classList.remove('card-3d');
       heroMain.innerHTML = `
-        <div class="card-img-wrapper" style="height:380px">
+        <div class="card-img-wrapper">
           <img src="${mainImg}" class="bento-main-img" alt="${sanitize(main.title)}" onerror="this.onerror=null;this.src=getCategoryDefaultImage('world')" />
         </div>
         <div class="bento-main-content">

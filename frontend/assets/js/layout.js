@@ -401,8 +401,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 6. Universal Mobile Sidebar Drawer (Ensures hamburger menu functions across all pages)
+  // 6. Universal Mobile Sidebar Drawer (Ensures hamburger menu functions across all newsroom pages)
   (function initUniversalSidebar() {
+    if (document.body.classList.contains('page-landing')) return;
     let sidebar = document.getElementById('sidebar');
     let sidebarOverlay = document.getElementById('sidebarOverlay');
 
@@ -416,8 +417,8 @@ document.addEventListener('DOMContentLoaded', () => {
       sidebar.id = 'sidebar';
       sidebar.className = 'sidebar';
 
-      const rawPath = window.location.pathname.split('/').pop() || 'home.html';
-      const curPage = (rawPath === '' || rawPath === 'index.html') ? 'home.html' : rawPath;
+      const rawPath = window.location.pathname.split('/').pop();
+      const curPage = rawPath === '' ? 'index.html' : rawPath;
       const urlParams = new URLSearchParams(window.location.search);
       const curCat = urlParams.get('cat') || '';
 
@@ -554,8 +555,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 7. Universal Active Navigation & Category Highlight
   try {
-    const rawPath = window.location.pathname.split('/').pop() || 'home.html';
-    const activePage = (rawPath === '' || rawPath === 'index.html') ? 'home.html' : rawPath;
+    const rawPath = window.location.pathname.split('/').pop();
+    const activePage = rawPath === '' ? 'index.html' : rawPath;
     document.querySelectorAll('.header nav a, .header-main nav a').forEach(link => {
       const href = link.getAttribute('href') || '';
       if (href.replace(/^\//, '') === activePage) {
@@ -579,15 +580,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   } catch (_) {}
 
-  // 8. Mobile Header Search Trigger Injection
+  // 8. Mobile Header Search Trigger Injection (Newsroom pages only)
   const headerActions = document.querySelector('.header-main > .flex:last-child');
-  if (headerActions && !document.getElementById('mobileSearchTrigger')) {
+  if (headerActions && !document.body.classList.contains('page-landing') && !document.getElementById('mobileSearchTrigger')) {
     const mobSearch = document.createElement('button');
     mobSearch.id = 'mobileSearchTrigger';
     mobSearch.className = 'btn btn-icon btn-ghost hide-desktop';
     mobSearch.setAttribute('aria-label', 'Search news');
     mobSearch.setAttribute('title', 'Search (⌘K)');
-    mobSearch.style.cssText = 'padding: 8px; border-radius: 50%; color: var(--text-secondary);';
+    mobSearch.style.cssText = 'border-radius: 50%; color: var(--text-secondary);';
     mobSearch.innerHTML = `
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"/>
@@ -598,14 +599,15 @@ document.addEventListener('DOMContentLoaded', () => {
     headerActions.insertBefore(mobSearch, headerActions.firstChild);
   }
 
-  // 9. Mobile Bottom Tab Bar (Native Editorial Standard)
+  // 9. Mobile Bottom Tab Bar (Native Editorial Standard — Newsroom pages only)
   (function injectMobileBottomNav() {
+    if (document.body.classList.contains('page-landing')) return;
     const path = window.location.pathname;
     if (path.includes('login') || path.includes('register') || path.includes('article')) return;
     if (document.querySelector('.mobile-bottom-nav')) return;
 
-    const rawPath = path.split('/').pop() || 'home.html';
-    const activePage = (rawPath === '' || rawPath === 'index.html') ? 'home.html' : rawPath;
+    const rawPath = path.split('/').pop();
+    const activePage = rawPath === '' ? 'index.html' : rawPath;
 
     const nav = document.createElement('nav');
     nav.className = 'mobile-bottom-nav';
