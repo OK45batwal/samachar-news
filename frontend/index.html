@@ -13,15 +13,15 @@
     gtag('config', 'G-JG6GCFNGLF');
   </script>
   <title>Samachar — Wire-first news, grouped by story</title>
-  <meta name="description" content="A wire-first news desk. Read the same story across outlets, with the original source on every page." />
-  <meta name="theme-color" content="#08090C" />
+  <meta name="description" content="A wire-first news desk. Read the same story across outlets, with the original source and verified claims on every page." />
+  <meta name="theme-color" content="#050505" />
   <meta name="google-site-verification" content="y1yKC726BkRyIqH8XwTVOD4KXPL0Yxa5A4QhDcxMl4k" />
   <meta name="google-site-verification" content="google37ad5f54b5d08314" />
   <meta name="google-site-verification" content="google37ad5f54b5d08314.html" />
   <link rel="canonical" href="https://samachar-news.antideploy.app/" />
-  
+
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  
+
   <!-- Open Graph & Social Cards -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Samachar News Intelligence" />
@@ -54,7 +54,7 @@
         "@id": "https://samachar-news.antideploy.app/#website",
         "url": "https://samachar-news.antideploy.app/",
         "name": "Samachar",
-        "description": "Autonomous truth-first news intelligence platform",
+        "description": "Wire-first news intelligence platform",
         "publisher": {
           "@id": "https://samachar-news.antideploy.app/#organization"
         },
@@ -84,288 +84,240 @@
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
+  <link rel="stylesheet" href="/assets/css/landing.css?v=1.0" />
 </head>
 <body class="page-landing">
   <a class="skip-link" href="#mainContent">Skip to content</a>
 
-  <!-- Top Utilities Bar -->
-  <div class="header-topbar hide-mobile">
-    <div class="container flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <span id="currentDateDisplay">Loading telemetry...</span>
-        <span>·</span>
-        <span class="text-accent flex items-center gap-1.5 font-semibold">
-          <span class="radar-sweep-icon"></span>
-          Wire feeds updating continuously
-        </span>
-        <span>·</span>
-        <span class="flex items-center gap-1 text-secondary text-xs">
-          <span>Next Automated Ingestion:</span>
-          <strong id="liveSyncCountdown" class="text-accent font-mono live-sync-countdown">24:18</strong>
-        </span>
-      </div>
-      <div class="flex items-center gap-4">
-        <a href="/home.html" class="text-secondary hover:text-accent font-semibold">Live News Portal &rarr;</a>
-        <a href="/factcheck.html" class="text-accent font-semibold flex items-center gap-1">Claim Verifier</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Live Wire Telemetry Marquee Ticker -->
-  <div class="landing-ticker-bar">
-    <div class="landing-ticker-label" style="display:flex;align-items:center;gap:6px;">
-      <span class="radar-sweep-icon" style="width:11px;height:11px;"></span>
-      <span>LIVE WIRE FEED</span>
-    </div>
-    <div class="landing-ticker-track" id="landingTickerTrack">
-      <div class="landing-ticker-item"><span>Connecting to global accredited wire networks...</span></div>
-    </div>
-  </div>
-
-  <!-- Main Header with Live Search Bar -->
-  <header class="header">
-    <div class="container header-main">
-      <div class="flex items-center gap-6">
-        <a href="/index.html" class="logo">
-          <span>SAMACHAR</span><span class="logo-dot"></span>
-          <span class="logo-tag">TRUTH FIRST</span>
+  <!-- Uncluttered Editorial Landing Header -->
+  <header class="landing-header">
+    <div class="container landing-header-inner">
+      <div class="landing-header-left">
+        <a href="/" class="logo" aria-label="Samachar Home">
+          <span>SAMACHAR</span><span class="logo-dot" aria-hidden="true"></span>
         </a>
-        <nav class="hide-mobile flex items-center gap-5 text-xs font-semibold uppercase tracking-wider text-muted">
-          <a href="#how" class="top-nav-link">How it works</a>
-          <a href="#claim" class="top-nav-link">Claim check</a>
-          <a href="/about.html" class="top-nav-link">About</a>
+        <nav class="landing-nav" aria-label="Landing navigation">
+          <a href="#how" class="landing-nav-link">How It Works</a>
+          <a href="#heroFactCheck" class="landing-nav-link">Live Fact Check</a>
+          <a href="/home.html" class="landing-nav-link">Newsroom</a>
         </nav>
       </div>
 
-      <!-- Interactive Header Search Bar -->
-      <div class="header-search-bar" id="headerSearchBarContainer" role="search">
-        <div class="search-box-inner">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="search-box-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" aria-label="Search news, facts and topics" />
-          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear" aria-label="Clear search">✕</button>
-          <kbd class="search-box-kbd hide-mobile">⌘K</kbd>
-        </div>
-        <div id="headerSearchDropdown" class="header-search-dropdown" style="display:none;"></div>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <a href="/home.html" class="btn btn-primary btn-sm hide-mobile">Newsroom &rarr;</a>
-        <button id="themeToggle" class="btn btn-icon btn-ghost" title="Toggle Theme" aria-label="Toggle color theme">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <div class="landing-header-actions">
+        <button type="button" id="themeToggle" class="btn btn-icon btn-ghost" title="Toggle Theme" aria-label="Toggle color theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
         </button>
-        <div id="headerAuth" class="flex items-center gap-2"></div>
+        <div id="headerAuth"></div>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section with Ambient Aurora Mesh -->
-  <section class="landing-hero-wrapper" id="mainContent">
-    <div class="landing-hero-grid-overlay"></div>
-    <div class="container" style="max-width: 980px; position: relative; z-index: 2; text-align: center;">
-      
-      <!-- Pulsing Status Pill -->
-      <div class="mb-5 animate-scale-in">
-        <div class="status-pill-pulse">
-          <span class="radar-sweep-icon" style="width:11px;height:11px;"></span>
-          <span style="font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--text-muted); letter-spacing: 0.1em;">
-            A WIRE-FIRST NEWS DESK
-          </span>
-        </div>
-      </div>
-      
-      <!-- Hero Headline -->
-      <h1 class="heading-hero mb-6 animate-fade-in-up" style="animation-delay: 0.08s;">
-        The news,<br />
-        <span class="text-shimmer">before the noise.</span>
-      </h1>
-      
-      <!-- Subtitle -->
-      <p class="text-secondary text-base mb-8 animate-fade-in-up" style="max-width: 620px; margin-left: auto; margin-right: auto; line-height: 1.7; animation-delay: 0.14s;">
-        Samachar reads the wires, groups the same event across outlets, and shows you what each source reported — and where they disagree.
-      </p>
-
-      <!-- Main Action Buttons -->
-      <div class="flex items-center justify-center gap-4 mb-12 animate-fade-in-up" style="flex-wrap: wrap; animation-delay: 0.18s;">
-        <a href="/home.html" class="btn btn-primary">
-          Read the feed &rarr;
-        </a>
-        <a href="/factcheck.html" class="btn btn-secondary">
-          Check a claim
-        </a>
-      </div>
-
-      <!-- Live Interactive Fact Checker Simulator -->
-      <div class="hero-workbench-card p-6 animate-fade-in-up" id="claim" style="max-width: 820px; margin: 0 auto; text-align: left; animation-delay: 0.22s;">
-        <div class="flex items-center justify-between mb-4 pb-3 border-bottom layer-z-10" style="flex-wrap: wrap; gap: 8px;">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-mono font-bold text-accent">CLAIM CHECK</span>
+  <main id="mainContent">
+    <!-- Hero & Live Claim Verification Preview -->
+    <section class="landing-hero">
+      <div class="container">
+        <div class="landing-hero-inner">
+          <div class="landing-kicker">
+            <span class="landing-kicker-dot" aria-hidden="true"></span>
+            <span>A Wire-First News Desk</span>
           </div>
-          <span class="text-xs text-muted">Paste a statement to see how it was reported</span>
+
+          <h1 class="landing-hero-title">
+            Wire-first news,<br />
+            <em>grouped by story.</em>
+          </h1>
+
+          <p class="landing-hero-subtitle">
+            Samachar ingests accredited news wires, clusters the same event across outlets, and surfaces verified atomic claims alongside every original source link.
+          </p>
+
+          <div class="landing-hero-ctas">
+            <a href="/home.html" class="landing-btn-primary">
+              Open Newsroom &rarr;
+            </a>
+            <a href="#heroFactCheck" class="landing-btn-secondary">
+              Try Fact Checker
+            </a>
+          </div>
+
+          <!-- Live Interactive Claim Verification Preview Widget -->
+          <div class="landing-workbench" id="heroFactCheck">
+            <div class="landing-workbench-head">
+              <span class="landing-workbench-label">Live Claim Verification</span>
+              <a href="/factcheck.html" class="landing-workbench-link">Open Full Workbench &rarr;</a>
+            </div>
+
+            <form id="heroClaimForm" class="landing-claim-form">
+              <label for="heroClaimInput" class="sr-only">Enter a claim or headline to verify</label>
+              <input
+                type="text"
+                id="heroClaimInput"
+                class="landing-claim-input"
+                placeholder="e.g. WHO reports 78% drop in pediatric malaria mortality following vaccine rollout"
+                required
+              />
+              <button type="submit" id="heroClaimSubmit" class="landing-claim-submit">
+                Verify Claim &rarr;
+              </button>
+            </form>
+
+            <div class="landing-presets" aria-label="Sample claims">
+              <span class="landing-presets-label">Try:</span>
+              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('WHO reports 78% drop in pediatric malaria mortality following vaccine rollout')">#MalariaVaccine</button>
+              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('Global Semiconductor Alliance ratifies 1.4nm photonic chip architecture')">#1.4nmChips</button>
+              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('SHOCKING: Miracle herbal water cures all chronic diabetes overnight without insulin!')">#MiracleCure</button>
+              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('Anonymous leaks claim central banks will replace fiat currency with secret cryptocurrency by Friday')">#CryptoRumour</button>
+            </div>
+
+            <div id="heroClaimResult" class="landing-claim-result" style="display: none;" aria-live="polite"></div>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <form id="heroFactCheckForm" class="flex gap-2" style="flex-wrap: wrap;">
-          <input type="text" id="heroClaimInput" class="input" style="flex: 1; min-width: 260px; height: 44px;" placeholder="e.g. WHO reports a 78% drop in malaria mortality after vaccine rollout" required />
-          <button type="submit" id="heroVerifyBtn" class="btn btn-primary" style="height: 44px;">
-            Check &rarr;
-          </button>
-        </form>
+    <!-- Accredited Wire Sources Strip -->
+    <section class="landing-wires" aria-label="Accredited wire sources">
+      <div class="container landing-wires-inner">
+        <span class="landing-wires-label">Accredited Wire &amp; Desk Sources</span>
+        <ul class="landing-wires-list">
+          <li>Reuters</li>
+          <li>Associated Press</li>
+          <li>BBC News</li>
+          <li>Bloomberg</li>
+          <li>Nature</li>
+          <li>Deutsche Welle</li>
+          <li>The Hindu</li>
+          <li>Al Jazeera</li>
+        </ul>
+      </div>
+    </section>
 
-        <!-- Dynamic Preset Pills -->
-        <div class="flex items-center gap-2 mt-3 text-xs text-muted" style="flex-wrap: wrap;">
-          <span style="font-weight: 600;">Examples:</span>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="setHeroClaim('WHO reports 78% drop in pediatric malaria mortality following vaccine rollout')">#MalariaVaccine</button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="setHeroClaim('Global Semiconductor Alliance ratifies 1.4nm photonic chip architecture')">#1.4nmChips</button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="setHeroClaim('SHOCKING: Miracle herbal water cures all chronic diabetes overnight without insulin!')">#MiracleCure</button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="setHeroClaim('Anonymous leaks claim central banks will replace fiat currency with secret cryptocurrency by Friday')">#CryptoRumour</button>
+    <!-- Live Platform Stats Preview -->
+    <section class="landing-stats" aria-label="Platform telemetry">
+      <div class="container">
+        <div class="landing-stats-grid">
+          <div class="landing-stat-cell">
+            <div class="landing-stat-value" id="statTotalArticles">&mdash;</div>
+            <div class="landing-stat-label">Dispatches Indexed</div>
+          </div>
+          <div class="landing-stat-cell">
+            <div class="landing-stat-value" id="statVerifiedArticles">&mdash;</div>
+            <div class="landing-stat-label">High-Confidence Reports</div>
+          </div>
+          <div class="landing-stat-cell">
+            <div class="landing-stat-value" id="statActiveSources">&mdash;</div>
+            <div class="landing-stat-label">Accredited Sources</div>
+          </div>
+          <div class="landing-stat-cell">
+            <div class="landing-stat-value" id="statTruthAvg">&mdash;</div>
+            <div class="landing-stat-label">Avg. Truth Index</div>
+          </div>
         </div>
-
-        <!-- Result Box -->
-        <div id="heroResultBox" class="mt-4 pt-4 border-top" style="display: none;"></div>
       </div>
+    </section>
 
-    </div>
-  </section>
-
-  <!-- How we work -->
-  <section class="py-8 border-top" id="how" style="padding: 72px 0;">
-    <div class="container">
-      <div class="mb-10">
-        <span class="badge badge-verified mb-2">HOW WE WORK</span>
-        <h2 class="heading-xl">Wire-first, not engagement-first.</h2>
-        <p class="text-sm text-secondary mt-2" style="max-width: 620px;">
-          Three rules shape every page on Samachar.
-        </p>
-      </div>
-
-      <div class="pillar-grid">
-        <div class="pillar-card">
-          <div class="text-xs font-mono text-accent mb-1">01</div>
-          <h3 class="heading-md mb-2">Read the wires</h3>
-          <p class="text-sm text-secondary" style="line-height: 1.6;">
-            Headlines and summaries come from named news wires and publishers. The link to the original report sits on every story.
+    <!-- 3-Step How Samachar Works -->
+    <section class="landing-how" id="how">
+      <div class="container">
+        <div class="landing-section-head">
+          <span class="landing-section-kicker">How Samachar Works</span>
+          <h2 class="landing-section-title">From raw wire to verified record.</h2>
+          <p class="landing-section-lead">
+            Built for readers who want primary reporting without algorithmic outrage. Every story follows a transparent three-stage pipeline.
           </p>
         </div>
 
-        <div class="pillar-card">
-          <div class="text-xs font-mono text-accent mb-1">02</div>
-          <h3 class="heading-md mb-2">Group the same story</h3>
-          <p class="text-sm text-secondary" style="line-height: 1.6;">
-            When several outlets cover one event, Samachar puts their reports side by side so you can compare wording, sourcing and emphasis.
-          </p>
-        </div>
+        <div class="landing-steps-grid">
+          <article class="landing-step">
+            <div class="landing-step-num">01 / WIRE INGESTION</div>
+            <h3 class="landing-step-title">Wire Ingestion</h3>
+            <p class="landing-step-desc">
+              Samachar continuously ingests dispatches from named wire networks and primary publishers, preserving original headlines, timestamps, and source URLs.
+            </p>
+          </article>
 
-        <div class="pillar-card">
-          <div class="text-xs font-mono text-accent mb-1">03</div>
-          <h3 class="heading-md mb-2">Show the gaps</h3>
-          <p class="text-sm text-secondary" style="line-height: 1.6;">
-            Claims, sources and status labels are shown as recorded. Nothing is invented to fill a field, and colour only marks meaning.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
+          <article class="landing-step">
+            <div class="landing-step-num">02 / MULTI-SOURCE CORROBORATION</div>
+            <h3 class="landing-step-title">Multi-Source Corroboration</h3>
+            <p class="landing-step-desc">
+              When multiple outlets report on the same event, dispatches are grouped into one story cluster so you can compare framing, attribution, and consensus side by side.
+            </p>
+          </article>
 
-  <!-- What's inside the newsroom -->
-  <section class="py-8 border-top" style="background: var(--bg-surface-1); padding: 64px 0;">
-    <div class="container landing-split">
-      <div>
-        <span class="badge badge-verified mb-3">INSIDE THE NEWSROOM</span>
-        <h2 class="heading-xl mb-4">One event. Every report.</h2>
-        <p class="text-secondary text-sm mb-8" style="line-height: 1.8; max-width: 46ch;">
-          The front page leads with the story moving fastest. Below it, every wire item keeps its original link, its named source, and the claims recorded with it. Nothing is filled in to look complete.
-        </p>
-        <div class="flex items-center gap-3" style="flex-wrap: wrap;">
-          <a href="/home.html" class="btn btn-primary">Open the front page</a>
-          <a href="/latest.html" class="btn btn-secondary">Browse all feeds</a>
+          <article class="landing-step">
+            <div class="landing-step-num">03 / ATOMIC CLAIMS</div>
+            <h3 class="landing-step-title">Atomic Claims</h3>
+            <p class="landing-step-desc">
+              Specific factual claims are extracted and scored against corroborating wires—clearly marking what is verified, developing, or disputed without inventing missing context.
+            </p>
+          </article>
         </div>
       </div>
+    </section>
 
-      <div class="newsroom-index">
-        <a href="/home.html">
-          <strong>01 &nbsp; Front page</strong>
-          <span>Lead story and desk feed</span>
-        </a>
-        <a href="/latest.html">
-          <strong>02 &nbsp; All wire feeds</strong>
-          <span>Filter by desk, search the archive</span>
-        </a>
-        <a href="/trending.html">
-          <strong>03 &nbsp; Trending</strong>
-          <span>What the wire is moving most</span>
-        </a>
-        <a href="/factcheck.html">
-          <strong>04 &nbsp; Claim workbench</strong>
-          <span>Check a statement against the record</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Call to Action -->
-  <section class="py-8 border-top" style="padding: 80px 0; text-align: center;">
-    <div class="container" style="max-width: 680px;">
-      <span class="badge badge-verified mb-3">SAMACHAR</span>
-      <h2 class="heading-xl mb-4">Read without the noise.</h2>
-      <p class="text-secondary text-sm mb-8" style="line-height: 1.8;">
-        Keep a private reading list, follow the stories you care about, and check claims against the record.
-      </p>
-      <div class="flex items-center justify-center gap-4" style="flex-wrap: wrap;">
-        <a href="/register.html" class="btn btn-primary">
-          Create an account
-        </a>
-        <a href="/home.html" class="btn btn-secondary">
-          Browse the feed
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Universal Footer -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
+    <!-- Newsroom Entry Split -->
+    <section class="landing-newsroom-band" aria-label="Inside the newsroom">
+      <div class="container landing-newsroom-split">
         <div>
-          <a href="/home.html" class="logo mb-3" style="display:inline-flex;">
-            <span>SAMACHAR</span><span class="logo-dot"></span>
-            <span class="logo-tag">TRUTH FIRST</span>
+          <span class="landing-section-kicker">Inside the Newsroom</span>
+          <h2 class="landing-section-title">One event. Every report.</h2>
+          <p class="landing-section-lead" style="margin-bottom: 28px;">
+            Step straight into the live desk. Browse the front page, filter wire feeds by beat, or inspect individual claims in the workbench.
+          </p>
+          <a href="/home.html" class="landing-btn-primary">Open Newsroom &rarr;</a>
+        </div>
+
+        <nav class="landing-desk-index" aria-label="Newsroom sections">
+          <a href="/home.html">
+            <strong>01 &nbsp; Front Page</strong>
+            <span>Lead story &amp; curated desk</span>
           </a>
-          <p class="text-xs text-muted" style="max-width:320px;line-height:1.7;">
-            Samachar groups reporting from named wire services so the same story can be read across sources — with the original link on every page.
+          <a href="/latest.html">
+            <strong>02 &nbsp; Latest Wire</strong>
+            <span>Chronological feed &amp; filters</span>
+          </a>
+          <a href="/factcheck.html">
+            <strong>03 &nbsp; Fact Checker</strong>
+            <span>Verify claims against the record</span>
+          </a>
+          <a href="/about.html">
+            <strong>04 &nbsp; Methodology</strong>
+            <span>Scoring &amp; source standards</span>
+          </a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Landing Footer -->
+  <footer class="landing-footer">
+    <div class="container">
+      <div class="landing-footer-top">
+        <div class="landing-footer-brand">
+          <a href="/" class="logo" aria-label="Samachar Home">
+            <span>SAMACHAR</span><span class="logo-dot" aria-hidden="true"></span>
+          </a>
+          <p>
+            Wire-first news intelligence. Reporting from accredited wire services grouped by story, with original sources on every page.
           </p>
         </div>
-        <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">News Desks</h4>
-          <div class="footer-links">
-            <a href="/latest.html?cat=world">World Affairs</a>
-            <a href="/latest.html?cat=technology">Technology & AI</a>
-            <a href="/latest.html?cat=business">Business & Markets</a>
-            <a href="/latest.html?cat=science">Science & Space</a>
-            <a href="/latest.html?cat=india">India & Regional</a>
-          </div>
-        </div>
-        <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">Verification</h4>
-          <div class="footer-links">
-            <a href="/factcheck.html">Claim Workbench</a>
-            <a href="/latest.html">All Wire Feeds</a>
-            <a href="/trending.html">Trending Stories</a>
-            <a href="/bookmarks.html">Saved Archive</a>
-            <a href="/about.html">Fact Methodology</a>
-          </div>
-        </div>
-        <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">Platform</h4>
-          <div class="footer-links">
-            <a href="/profile.html">Account Profile</a>
-            <a href="/about.html">About Samachar</a>
-            <a href="/privacy.html">Privacy Policy</a>
-            <a href="/terms.html">Terms of Service</a>
-          </div>
-        </div>
+
+        <nav class="landing-footer-links" aria-label="Footer navigation">
+          <a href="/home.html">Newsroom</a>
+          <a href="/latest.html">Latest Wire</a>
+          <a href="/factcheck.html">Fact Checker</a>
+          <a href="/about.html">About</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/terms.html">Terms</a>
+        </nav>
       </div>
-      <div class="footer-bottom">
+
+      <div class="landing-footer-bottom">
         <span>&copy; 2026 Samachar News Intelligence. All rights reserved.</span>
-        <span class="hide-mobile text-muted">Sources include Reuters · AP · BBC · Bloomberg · Nature · DW · The Hindu</span>
+        <span>Wire-first reporting &middot; Sources cited on every story</span>
       </div>
     </div>
   </footer>
@@ -374,41 +326,27 @@
   <script src="/assets/js/api.js?v=12.0"></script>
   <script src="/assets/js/layout.js?v=12.0"></script>
   <script src="/assets/js/app.js?v=12.0"></script>
-  <script src="/assets/js/spatial3d.js?v=12.0"></script>
   <script>
-    // Format current date in top bar
-    const dateEl = document.getElementById('currentDateDisplay');
-    if (dateEl) {
-      dateEl.textContent = new Date().toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      });
-    }
-
-    // Set Hero Claim Preset
     function setHeroClaim(text) {
       const input = document.getElementById('heroClaimInput');
       if (input) {
         input.value = text;
-        document.getElementById('heroVerifyBtn')?.click();
+        document.getElementById('heroClaimSubmit')?.click();
       }
     }
 
-    // Interactive Hero Fact Check Handler
-    document.getElementById('heroFactCheckForm')?.addEventListener('submit', async (e) => {
+    document.getElementById('heroClaimForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = document.getElementById('heroClaimInput');
-      const btn = document.getElementById('heroVerifyBtn');
-      const box = document.getElementById('heroResultBox');
+      const btn = document.getElementById('heroClaimSubmit');
+      const box = document.getElementById('heroClaimResult');
       const text = input.value.trim();
       if (!text) return;
 
       btn.disabled = true;
       btn.textContent = 'Verifying...';
       box.style.display = 'block';
-      box.innerHTML = '<div class="skeleton" style="height:90px; border-radius:8px;"></div>';
+      box.innerHTML = '<div class="skeleton" style="height:88px; border-radius:2px;"></div>';
 
       try {
         const res = await verifyClaim(text);
@@ -432,53 +370,59 @@
         ].filter(Boolean).join(' · ');
 
         box.innerHTML = `
-          <div class="pt-3 border-top">
-            <div class="flex items-center justify-between mb-3" style="flex-wrap: wrap; gap: 8px;">
+          <div>
+            <div class="landing-result-meta">
               <span class="badge ${badgeClass}">${badgeLabel}</span>
-              <span class="text-xs font-mono text-muted">${meta}</span>
+              <span class="text-xs font-mono text-muted">${sanitize(meta)}</span>
             </div>
-            <p class="text-sm mb-2" style="color: var(--text-primary); line-height: 1.5;">"${sanitize(text)}"</p>
-            <p class="text-xs text-secondary mb-3" style="line-height: 1.6;">${sanitize(res.analysis || 'No analysis was returned for this claim.')}</p>
-            <a href="/factcheck.html" class="text-xs text-accent hover:underline">Open in the fact-check page &rarr;</a>
+            <p class="landing-result-claim">"${sanitize(text)}"</p>
+            <p class="landing-result-analysis">${sanitize(res.analysis || 'No analysis was returned for this claim.')}</p>
+            <a href="/factcheck.html" class="landing-result-link">Open in the fact-check workbench &rarr;</a>
           </div>
         `;
       } catch (err) {
         const errDiv = document.createElement('div');
-        errDiv.className = 'text-xs text-danger p-3';
+        errDiv.className = 'text-xs text-danger';
         errDiv.textContent = `Error executing claim verification: ${err.message}`;
         box.replaceChildren(errDiv);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Check →';
+        btn.textContent = 'Verify Claim →';
       }
     });
 
-    // Populate the live wire ticker from the current feed.
-    async function loadLandingWire() {
+    async function loadLandingStats() {
       try {
-        const res = await getArticles({ limit: 12 });
-        const articles = res?.articles || [];
-        const tickerTrack = document.getElementById('landingTickerTrack');
-        if (tickerTrack && articles.length) {
-          const tickerItems = articles.slice(0, 10).map(a => {
-            const b = getTruthBadge(a);
-            return `
-            <a href="/article/${Number(a.id) || 0}" class="landing-ticker-item">
-              <span class="badge ${b.badgeClass}">${b.badgeLabel}</span>
-              <strong style="color:var(--text-primary);">${sanitize(a.source_name || a.source?.name || 'Wire')}:</strong>
-              <span>${sanitize(a.title)}</span>
-            </a>
-          `;
-          }).join('');
-          tickerTrack.innerHTML = tickerItems + tickerItems; // duplicate for seamless loop
+        if (typeof getStats !== 'function') return;
+        const stats = await getStats();
+        if (!stats || typeof stats !== 'object') return;
+
+        const setStat = (id, val, suffix = '') => {
+          const el = document.getElementById(id);
+          if (el && val !== null && val !== undefined && val !== '') {
+            el.textContent = `${val}${suffix}`;
+          }
+        };
+
+        if (Number.isFinite(Number(stats.total_articles))) {
+          setStat('statTotalArticles', Number(stats.total_articles).toLocaleString());
         }
-      } catch (err) {
-        console.warn('Failed to load the landing wire:', err);
+        if (Number.isFinite(Number(stats.verified_articles))) {
+          setStat('statVerifiedArticles', Number(stats.verified_articles).toLocaleString());
+        }
+        if (Number.isFinite(Number(stats.active_sources))) {
+          setStat('statActiveSources', Number(stats.active_sources).toLocaleString());
+        }
+        if (stats.truth_index_avg !== null && stats.truth_index_avg !== undefined) {
+          setStat('statTruthAvg', stats.truth_index_avg, '%');
+        }
+      } catch (_) {
+        // Keep honest em-dash placeholders when offline
       }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      loadLandingWire();
+      loadLandingStats();
     });
   </script>
 </body>
