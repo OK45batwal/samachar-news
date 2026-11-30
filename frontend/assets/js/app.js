@@ -199,7 +199,8 @@ function renderNewsCard(article) {
   const safeSource = sanitize(article.source?.name || article.source_name || 'News Wire');
   const safeCat = sanitize(article.category?.name || article.category_name || 'Top News');
   const timeStr = timeAgo(article.published_at);
-  const imgUrl = safeUrl(article.image_url) || getCategoryDefaultImage(article.category?.name || article.category_name, article.title);
+  const fallbackImg = getCategoryDefaultImage(article.category?.name || article.category_name, article.title);
+  const imgUrl = safeUrl(article.image_url) || fallbackImg;
   const sourceUrl = safeUrl(article.source_url);
   const wordCount = (article.content || article.summary || '').split(/\s+/).length;
   const readMins = Math.max(1, Math.ceil(wordCount / 180));
@@ -238,7 +239,7 @@ function renderNewsCard(article) {
         </div>
       </div>
       <a href="/article/${safeId}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
-        <img src="${imgUrl}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=getCategoryDefaultImage('world')" />
+        <img src="${imgUrl}" alt="${safeTitle}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackImg}'" />
       </a>
     </article>
   `;

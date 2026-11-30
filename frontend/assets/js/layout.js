@@ -668,4 +668,76 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
   }
+
+  // 10. Accessible Back-to-Top Button on Long Pages
+  (function injectBackToTop() {
+    if (document.body.classList.contains('page-landing')) return;
+    if (document.getElementById('backToTopBtn')) return;
+
+    if (!document.getElementById('backToTopStyles')) {
+      const style = document.createElement('style');
+      style.id = 'backToTopStyles';
+      style.textContent = `
+        .back-to-top-btn {
+          position: fixed;
+          right: 20px;
+          bottom: 84px;
+          z-index: 950;
+          min-width: 44px;
+          min-height: 44px;
+          width: 44px;
+          height: 44px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 9999px;
+          border: 1px solid var(--border);
+          background: var(--bg-surface-1);
+          color: var(--text-primary);
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+          cursor: pointer;
+          transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .back-to-top-btn[hidden] {
+          display: none;
+        }
+        .back-to-top-btn:hover {
+          border-color: var(--accent);
+          color: var(--accent);
+          transform: translateY(-2px);
+        }
+        .back-to-top-btn:focus-visible {
+          outline: 2px solid var(--accent);
+          outline-offset: 2px;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'backToTopBtn';
+    btn.className = 'back-to-top-btn';
+    btn.setAttribute('aria-label', 'Back to top');
+    btn.setAttribute('title', 'Back to top');
+    btn.hidden = true;
+    btn.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6"/>
+      </svg>
+    `;
+
+    btn.addEventListener('click', () => {
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+    });
+
+    const toggleVisibility = () => {
+      btn.hidden = window.scrollY <= 400;
+    };
+
+    document.body.appendChild(btn);
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
+    toggleVisibility();
+  })();
 });
