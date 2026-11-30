@@ -108,7 +108,7 @@
   <a class="skip-link" href="#mainContent">Skip to content</a>
 
   <!-- Reading Progress Bar -->
-  <div id="progressBar" class="reading-progress"></div>
+  <div id="readingProgressBar" class="reading-progress" aria-hidden="true"></div>
 
   <!-- Top Utility Bar -->
   <div class="header-topbar hide-mobile">
@@ -192,12 +192,31 @@
   <!-- Main Container -->
   <main id="mainContent" class="container py-8" style="max-width: 820px; margin: 0 auto 64px;">
 
+    <!-- Loading Skeleton -->
+    <div id="articleSkeleton" aria-busy="true" aria-label="Loading article">
+      <div class="skeleton skeleton-line mb-4" style="width: 34%; height: 14px;"></div>
+      <div class="skeleton skeleton-line mb-3" style="width: 92%; height: 38px;"></div>
+      <div class="skeleton skeleton-line mb-6" style="width: 68%; height: 38px;"></div>
+      <div class="skeleton mb-6" style="width: 100%; height: 340px;"></div>
+      <div class="skeleton skeleton-line mb-3" style="width: 100%; height: 16px;"></div>
+      <div class="skeleton skeleton-line mb-3" style="width: 96%; height: 16px;"></div>
+      <div class="skeleton skeleton-line mb-3" style="width: 88%; height: 16px;"></div>
+    </div>
+
+    <!-- Error / Not Found State -->
+    <div id="articleError" style="display: none;"></div>
+
+    <!-- Article Content -->
+    <div id="articleContent" style="display: none;">
+
     <!-- Category & Time -->
     <div class="flex items-center gap-3 mb-3" style="flex-wrap: wrap;">
       <span class="badge badge-verified" id="articleBadge">READING WIRE</span>
       <span class="text-xs text-accent font-semibold" id="articleCategory">Technology</span>
       <span class="text-xs text-muted">·</span>
       <span class="text-xs text-muted" id="articleDate">Just now</span>
+      <span class="text-xs text-muted" id="articleReadTimeSep" style="display:none;">·</span>
+      <span class="text-xs text-muted font-mono" id="articleReadTime" style="display:none;">~1 min read</span>
     </div>
 
     <!-- Article Headline -->
@@ -234,6 +253,21 @@
       </div>
     </div>
 
+    <!-- Wire Summary Banner (shown above the fold when body < 800 chars) -->
+    <div id="wireSummaryBanner" class="wire-summary-banner" style="display: none;">
+      <div style="flex: 1; min-width: 220px;">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="badge badge-verified">WIRE SUMMARY</span>
+        </div>
+        <p class="text-xs text-secondary mb-0" style="line-height: 1.55;">
+          This dispatch is a brief wire summary. Continue to the primary publisher for the complete report.
+        </p>
+      </div>
+      <a id="wireSummaryCta" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm wire-summary-cta">
+        Read the full report ↗
+      </a>
+    </div>
+
     <!-- Audio Briefing Player -->
     <div class="audio-player-bar" id="audioPlayerContainer">
       <div class="flex items-center gap-3">
@@ -258,7 +292,7 @@
     <!-- Lead Editorial Cover Image & Wire Attribution -->
     <div class="article-hero-wrapper mb-6">
       <div style="position:relative;border-radius:var(--radius-lg);overflow:hidden;">
-        <img id="articleImage" src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80" alt="News Cover Photo" class="article-hero-img" width="1200" height="630" decoding="async" style="margin-bottom:0;" />
+        <img id="articleImage" src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80" alt="News Cover Photo" class="article-hero-img" width="1200" height="630" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;if(typeof getCategoryDefaultImage==='function'){this.src=getCategoryDefaultImage('world');}" style="margin-bottom:0;" />
         <div style="position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);padding:4px 10px;border-radius:var(--radius-sm);color:#fff;font-size:11px;display:flex;align-items:center;gap:6px;">
           <span>Cover Photograph</span>
           <span>·</span>
@@ -352,7 +386,7 @@
         <!-- Executive Takeaways Box -->
         <div class="card p-5 mb-6" style="background:var(--bg-surface-2);border-left:4px solid var(--accent)">
           <div class="text-xs font-bold text-accent mb-2 uppercase tracking-wide flex items-center gap-2">
-            <span>EXECUTIVE INTELLIGENCE SUMMARY</span>
+            <span id="articleSummaryLabel">EXECUTIVE INTELLIGENCE SUMMARY</span>
           </div>
           <p class="text-sm text-secondary" id="articleSummaryText" style="line-height:1.75"></p>
         </div>
@@ -532,6 +566,8 @@
       <div id="relatedCoverage" class="related-coverage-list"></div>
     </section>
 
+    </div><!-- /#articleContent -->
+
   </main>
 
   <!-- Inspect Evidence Modal -->
@@ -666,6 +702,12 @@
       <span>Share</span>
     </button>
   </div>
+
+  <!-- Floating Back to Top Button -->
+  <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top" title="Back to top">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+    <span>Top</span>
+  </button>
 
   <div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
 
@@ -999,17 +1041,83 @@
       }
     }
 
+    const ARTICLE_STOPWORDS = new Set([
+      'the', 'and', 'for', 'that', 'with', 'this', 'from', 'are', 'was', 'were',
+      'will', 'have', 'has', 'had', 'not', 'but', 'its', 'into', 'over', 'after',
+      'about', 'more', 'than', 'says', 'said', 'new', 'could', 'would', 'should',
+      'what', 'when', 'where', 'which', 'while', 'who', 'whom', 'how', 'why',
+      'all', 'any', 'both', 'each', 'few', 'most', 'other', 'some', 'such',
+      'only', 'own', 'same', 'then', 'there', 'these', 'they', 'their', 'them',
+      'been', 'being', 'does', 'did', 'doing', 'can', 'may', 'might', 'must',
+      'also', 'just', 'very', 'out', 'off', 'now', 'per', 'via', 'amid', 'amidst',
+      'under', 'above', 'below', 'between', 'through', 'during', 'before', 'since',
+      'against', 'report', 'reports', 'reported', 'news', 'wire', 'dispatch'
+    ]);
+
+    function extractArticleKeywords(article) {
+      const claimText = Array.isArray(article.key_claims)
+        ? article.key_claims.map(c => c?.claim || '').join(' ')
+        : '';
+      const rawText = `${article.title || ''} ${claimText}`;
+      const words = rawText.match(/[A-Za-z0-9][A-Za-z0-9'-]*/g) || [];
+      const keywords = new Set();
+      const entities = new Set();
+
+      for (const word of words) {
+        const clean = word.replace(/^'+|'+$/g, '');
+        const lower = clean.toLowerCase();
+        if (lower.length < 3 || ARTICLE_STOPWORDS.has(lower)) continue;
+        keywords.add(lower);
+        if (/^[A-Z][A-Za-z0-9-]*$/.test(clean) || /^[A-Z0-9]{2,}$/.test(clean)) {
+          entities.add(lower);
+        }
+      }
+      return { keywords, entities };
+    }
+
     async function loadRelatedCoverage(article) {
       const section = document.getElementById('relatedCoverageSection');
       const list = document.getElementById('relatedCoverage');
-      const slug = article.category?.slug || article.category?.name || article.category_name;
-      if (!section || !list || !slug) return;
+      const slug = (article.category?.slug || article.category?.name || article.category_name || '').toLowerCase();
+      if (!section || !list) return;
 
       try {
-        const res = await getArticles({ category: String(slug).toLowerCase(), limit: 4 });
-        const items = (res.articles || []).filter(a => String(a.id) !== String(article.id)).slice(0, 3);
-        if (!items.length) return;
-        list.innerHTML = items.map(a => `
+        const res = await getArticles({ limit: 40 });
+        const candidates = (res.articles || []).filter(a => String(a.id) !== String(article.id));
+        if (!candidates.length) return;
+
+        const target = extractArticleKeywords(article);
+        const scored = candidates.map(a => {
+          const cand = extractArticleKeywords(a);
+          const summaryWords = (a.summary || '').toLowerCase().match(/[a-z0-9]{3,}/g) || [];
+          const summarySet = new Set(summaryWords.filter(w => !ARTICLE_STOPWORDS.has(w)));
+
+          let score = 0;
+          for (const kw of target.keywords) {
+            if (cand.keywords.has(kw)) {
+              score += target.entities.has(kw) ? 3 : 2;
+            } else if (summarySet.has(kw)) {
+              score += 1;
+            }
+          }
+
+          const candSlug = (a.category?.slug || a.category?.name || a.category_name || '').toLowerCase();
+          const sameCategory = (slug && candSlug && candSlug === slug) ? 1 : 0;
+          const publishedTs = new Date(a.published_at || 0).getTime() || 0;
+          return { article: a, score, sameCategory, publishedTs };
+        });
+
+        scored.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (b.sameCategory !== a.sameCategory) return b.sameCategory - a.sameCategory;
+          return b.publishedTs - a.publishedTs;
+        });
+
+        const items = scored.filter(item => item.score > 0 || item.sameCategory > 0).slice(0, 3);
+        const finalItems = (items.length ? items : scored.slice(0, 3)).map(item => item.article);
+        if (!finalItems.length) return;
+
+        list.innerHTML = finalItems.map(a => `
           <a class="related-coverage-item" href="/article/${Number(a.id) || 0}">
             <span class="badge ${getTruthBadge(a).badgeClass}">${getTruthBadge(a).badgeLabel}</span>
             <span class="related-coverage-title">${sanitize(a.title)}</span>
@@ -1022,33 +1130,48 @@
       }
     }
 
-    // ========================================================================
-    // Main Document Bootstrapping
-    // ========================================================================
-    document.addEventListener('DOMContentLoaded', async () => {
-      window.addEventListener('scroll', () => {
-        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolled = (window.scrollY / (h || 1)) * 100;
-        document.getElementById('progressBar').style.width = `${scrolled}%`;
-      });
+    function renderArticleError(message, retryFn) {
+      const skeleton = document.getElementById('articleSkeleton');
+      const content = document.getElementById('articleContent');
+      const errContainer = document.getElementById('articleError');
+      if (skeleton) skeleton.style.display = 'none';
+      if (content) content.style.display = 'none';
+      document.title = 'Article Unavailable — Samachar';
+      if (!errContainer) return;
 
-      const urlParams = new URLSearchParams(window.location.search);
-      const pathMatch = window.location.pathname.match(/^\/article\/([^/]+)/);
-      const id = pathMatch ? decodeURIComponent(pathMatch[1]) : urlParams.get('id');
-      if (!id) {
-        window.location.href = '/home.html';
-        return;
-      }
+      errContainer.style.display = 'block';
+      errContainer.innerHTML = `
+        <div class="card feed-state">
+          <h2 class="heading-sm mb-2">This article could not load</h2>
+          <p class="text-sm text-secondary mb-4">${sanitize(message || 'The article may have been removed or the news service did not respond.')}</p>
+          <div class="flex items-center justify-center gap-3" style="flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm feed-retry" id="articleRetryBtn">Retry</button>
+            <a href="/home.html" class="btn btn-ghost btn-sm">Back to Newsroom</a>
+          </div>
+        </div>
+      `;
+      errContainer.querySelector('#articleRetryBtn')?.addEventListener('click', retryFn);
+    }
 
-      applyFontScale();
-      document.getElementById('fontDecreaseBtn')?.addEventListener('click', () => setFontScale(fontScale - 0.1));
-      document.getElementById('fontIncreaseBtn')?.addEventListener('click', () => setFontScale(fontScale + 0.1));
-      document.getElementById('shareArticleBtn')?.addEventListener('click', shareArticle);
-      document.getElementById('mobileShareBtn')?.addEventListener('click', shareArticle);
+    async function loadArticle(id) {
+      const skeleton = document.getElementById('articleSkeleton');
+      const content = document.getElementById('articleContent');
+      const errContainer = document.getElementById('articleError');
+      if (skeleton) skeleton.style.display = 'block';
+      if (content) content.style.display = 'none';
+      if (errContainer) errContainer.style.display = 'none';
 
       try {
         const article = await getArticleById(id);
+        if (!article) {
+          renderArticleError('This dispatch could not be found or is temporarily unavailable.', () => loadArticle(id));
+          return;
+        }
+
         currentArticleData = article;
+        if (skeleton) skeleton.style.display = 'none';
+        if (content) content.style.display = 'block';
+
         document.title = `${article.title} — Samachar`;
 
         // Keep social/canonical metadata in sync with the story URL.
@@ -1130,8 +1253,13 @@
         const fallbackCover = (typeof getCategoryDefaultImage === 'function')
           ? getCategoryDefaultImage(article.category?.name || article.category_name, article.title)
           : 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80';
+        heroImg.setAttribute('referrerpolicy', 'no-referrer');
+        heroImg.alt = article.title || 'News Cover Photo';
+        heroImg.onerror = () => {
+          heroImg.onerror = null;
+          heroImg.src = fallbackCover;
+        };
         heroImg.src = safeUrl(article.image_url) || fallbackCover;
-        heroImg.onerror = () => { heroImg.src = fallbackCover; };
 
         // Truth Scorecard
         const cred = article.credibility_score ?? null;
@@ -1143,9 +1271,43 @@
         document.getElementById('scorecardSensVal').textContent = sens != null ? `${sens}%` : '—';
         document.getElementById('scorecardSpectrum').textContent = article.bias_spectrum || 'Neutral Analytic';
 
-        // Deep Dive Body Text
+        // Deep Dive Body Text & Wire Summary Handling
         const bodyEl = document.getElementById('articleBody');
         const rawBody = (article.content || article.summary || '').trim();
+        const wordCount = (rawBody || article.title || '').split(/\s+/).filter(Boolean).length;
+        const readMins = Math.max(1, Math.ceil(wordCount / 220));
+        const readTimeEl = document.getElementById('articleReadTime');
+        const readTimeSep = document.getElementById('articleReadTimeSep');
+        if (readTimeEl) {
+          readTimeEl.textContent = `~${readMins} min read`;
+          readTimeEl.style.display = 'inline';
+        }
+        if (readTimeSep) readTimeSep.style.display = 'inline';
+
+        const isWireSummary = rawBody.length < 800;
+        const summaryLabelEl = document.getElementById('articleSummaryLabel');
+        if (summaryLabelEl) {
+          summaryLabelEl.textContent = isWireSummary ? 'WIRE SUMMARY' : 'EXECUTIVE INTELLIGENCE SUMMARY';
+        }
+        const wireBanner = document.getElementById('wireSummaryBanner');
+        const wireCta = document.getElementById('wireSummaryCta');
+        if (wireBanner) {
+          if (isWireSummary) {
+            wireBanner.style.display = 'flex';
+            if (wireCta) {
+              if (sourceUrl) {
+                wireCta.href = sourceUrl;
+                wireCta.textContent = `Read the full report at ${sourceName} ↗`;
+                wireCta.style.display = 'inline-flex';
+              } else {
+                wireCta.style.display = 'none';
+              }
+            }
+          } else {
+            wireBanner.style.display = 'none';
+          }
+        }
+
         const paragraphs = rawBody.split('\n').filter(p => p.trim());
         // Wire feeds often carry only the headline as `summary`; don't print it twice.
         if (!rawBody || rawBody.length < 160 || rawBody === article.title) {
@@ -1195,74 +1357,108 @@
         await populatePerspectivePrism(article);
         await loadPersonalImpact('consumer');
         await loadRelatedCoverage(article);
+      } catch (err) {
+        renderArticleError(err?.message || 'Failed to load article.', () => loadArticle(id));
+      }
+    }
 
-        // Audio Player
-        const playBtn = document.getElementById('audioPlayBtn');
-        const speedBtn = document.getElementById('audioSpeedBtn');
-        const playText = document.getElementById('audioPlayText');
+    // ========================================================================
+    // Main Document Bootstrapping
+    // ========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      const progressBar = document.getElementById('readingProgressBar');
+      const backToTopBtn = document.getElementById('backToTopBtn');
 
-        playBtn?.addEventListener('click', () => {
-          if (!('speechSynthesis' in window)) {
-            showToast('Voice synthesis is not supported on this device', 'error');
-            return;
-          }
-          if (isPlayingAudio) {
-            window.speechSynthesis.cancel();
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = Math.min(100, Math.max(0, (window.scrollY / (h || 1)) * 100));
+        if (progressBar) progressBar.style.width = `${scrolled}%`;
+        if (backToTopBtn) {
+          backToTopBtn.classList.toggle('visible', window.scrollY > 360);
+        }
+      }, { passive: true });
+
+      backToTopBtn?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const pathMatch = window.location.pathname.match(/^\/article\/([^/]+)/);
+      const id = pathMatch ? decodeURIComponent(pathMatch[1]) : urlParams.get('id');
+      if (!id) {
+        window.location.href = '/home.html';
+        return;
+      }
+
+      applyFontScale();
+      document.getElementById('fontDecreaseBtn')?.addEventListener('click', () => setFontScale(fontScale - 0.1));
+      document.getElementById('fontIncreaseBtn')?.addEventListener('click', () => setFontScale(fontScale + 0.1));
+      document.getElementById('shareArticleBtn')?.addEventListener('click', shareArticle);
+      document.getElementById('mobileShareBtn')?.addEventListener('click', shareArticle);
+
+      // Audio Player
+      const playBtn = document.getElementById('audioPlayBtn');
+      const speedBtn = document.getElementById('audioSpeedBtn');
+      const playText = document.getElementById('audioPlayText');
+
+      playBtn?.addEventListener('click', () => {
+        if (!currentArticleData) return;
+        if (!('speechSynthesis' in window)) {
+          showToast('Voice synthesis is not supported on this device', 'error');
+          return;
+        }
+        if (isPlayingAudio) {
+          window.speechSynthesis.cancel();
+          isPlayingAudio = false;
+          playText.textContent = 'Listen to Story';
+          playBtn.classList.remove('btn-secondary');
+          playBtn.classList.add('btn-primary');
+          const visualizer = document.getElementById('audioVisualizerBars');
+          if (visualizer) visualizer.style.display = 'none';
+        } else {
+          const textToRead = `${currentArticleData.title}. Summary: ${currentArticleData.summary || ''}`;
+          currentSpeech = new SpeechSynthesisUtterance(textToRead);
+          currentSpeech.rate = speechRate;
+          currentSpeech.onend = () => {
             isPlayingAudio = false;
             playText.textContent = 'Listen to Story';
-            playBtn.classList.remove('btn-secondary');
-            playBtn.classList.add('btn-primary');
             const visualizer = document.getElementById('audioVisualizerBars');
             if (visualizer) visualizer.style.display = 'none';
-          } else {
-            const textToRead = `${article.title}. Summary: ${article.summary || ''}`;
-            currentSpeech = new SpeechSynthesisUtterance(textToRead);
-            currentSpeech.rate = speechRate;
-            currentSpeech.onend = () => {
-              isPlayingAudio = false;
-              playText.textContent = 'Listen to Story';
-              const visualizer = document.getElementById('audioVisualizerBars');
-              if (visualizer) visualizer.style.display = 'none';
-            };
-            window.speechSynthesis.speak(currentSpeech);
-            isPlayingAudio = true;
-            playText.textContent = 'Pause Briefing';
-            playBtn.classList.remove('btn-primary');
-            playBtn.classList.add('btn-secondary');
-            const visualizer = document.getElementById('audioVisualizerBars');
-            if (visualizer) visualizer.style.display = 'inline-flex';
-          }
-        });
+          };
+          window.speechSynthesis.speak(currentSpeech);
+          isPlayingAudio = true;
+          playText.textContent = 'Pause Briefing';
+          playBtn.classList.remove('btn-primary');
+          playBtn.classList.add('btn-secondary');
+          const visualizer = document.getElementById('audioVisualizerBars');
+          if (visualizer) visualizer.style.display = 'inline-flex';
+        }
+      });
 
-        speedBtn?.addEventListener('click', () => {
-          const rates = [1.0, 1.25, 1.5];
-          const nextIdx = (rates.indexOf(speechRate) + 1) % rates.length;
-          speechRate = rates[nextIdx];
-          speedBtn.textContent = `${speechRate}x`;
-          if (isPlayingAudio && currentSpeech) {
-            window.speechSynthesis.cancel();
-            playBtn.click();
-          }
-        });
+      speedBtn?.addEventListener('click', () => {
+        const rates = [1.0, 1.25, 1.5];
+        const nextIdx = (rates.indexOf(speechRate) + 1) % rates.length;
+        speechRate = rates[nextIdx];
+        speedBtn.textContent = `${speechRate}x`;
+        if (isPlayingAudio && currentSpeech) {
+          window.speechSynthesis.cancel();
+          playBtn?.click();
+        }
+      });
 
-        document.getElementById('bookmarkBtn').addEventListener('click', async () => {
-          await handleSaveBookmark(article.id);
-          const btn = document.getElementById('bookmarkBtn');
-          btn.innerHTML = `
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-            Saved in Bookmarks
-          `;
-          btn.classList.add('btn-primary');
-          btn.classList.remove('btn-secondary');
-        });
+      document.getElementById('bookmarkBtn')?.addEventListener('click', async () => {
+        if (!currentArticleData) return;
+        await handleSaveBookmark(currentArticleData.id);
+        const btn = document.getElementById('bookmarkBtn');
+        btn.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          Saved in Bookmarks
+        `;
+        btn.classList.add('btn-primary');
+        btn.classList.remove('btn-secondary');
+      });
 
-      } catch (err) {
-        document.getElementById('articleTitle').textContent = 'Article Not Found';
-        const errP = document.createElement('p');
-        errP.className = 'text-danger';
-        errP.textContent = `Failed to load article: ${err.message}`;
-        document.getElementById('articleBody').replaceChildren(errP);
-      }
+      await loadArticle(id);
     });
   </script>
 </body>
