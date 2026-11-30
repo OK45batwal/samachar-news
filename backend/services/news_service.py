@@ -258,10 +258,20 @@ async def ingest_single_feed(feed_info: Dict[str, Any], client: httpx.AsyncClien
             if not title or not link:
                 continue
 
-            summary = _clean_html(entry.get("summary", "") or entry.get("description", ""))
-            content = summary
+            raw_summary = _clean_html(entry.get("summary", ""))
+            raw_description = _clean_html(entry.get("description", ""))
+            raw_content = ""
             if hasattr(entry, "content") and entry.content:
-                content = _clean_html(" ".join(c.get("value", "") for c in entry.content))
+                raw_content = _clean_html(
+                    " ".join(
+                        c.get("value", "") if isinstance(c, dict) else getattr(c, "value", "")
+                        for c in entry.content
+                    )
+                )
+
+            text_candidates = [t for t in (raw_content, raw_summary, raw_description) if t]
+            content = max(text_candidates, key=len) if text_candidates else title
+            summary = raw_summary or raw_description or content
 
             image_url = _extract_image_url(entry)
             if not image_url:
@@ -274,7 +284,7 @@ async def ingest_single_feed(feed_info: Dict[str, Any], client: httpx.AsyncClien
 
             articles.append({
                 "title": title,
-                "summary": summary[:400] if summary else title,
+                "summary": summary[:2000] if summary else title,
                 "content": content,
                 "source_url": link,
                 "image_url": image_url,

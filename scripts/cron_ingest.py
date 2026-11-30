@@ -106,8 +106,24 @@ async def update_live_news_dataset(limit: int = 150):
             os.makedirs(os.path.dirname(dist_data_path), exist_ok=True)
             shutil.copy2(output_path, dist_data_path)
 
+        all_published_query = (
+            select(Article.id, Article.title, Article.summary, Article.published_at)
+            .where(Article.status == ArticleStatus.PUBLISHED)
+            .order_by(Article.published_at.desc())
+        )
+        all_published_rows = (await db.execute(all_published_query)).all()
+        all_published_articles = [
+            {
+                "id": row.id,
+                "title": row.title,
+                "summary": row.summary,
+                "published_at": row.published_at.isoformat() if row.published_at else "",
+            }
+            for row in all_published_rows
+        ]
+
         # Update sitemap.xml for Google Search Console & Google News indexing
-        update_sitemap_xml(dataset[:50])
+        update_sitemap_xml(all_published_articles)
 
         return len(dataset)
 
@@ -142,14 +158,12 @@ def update_sitemap_xml(top_articles: list):
     ]
 
     # -------------------------------------------------------------
-    # 1. Generate Master sitemap.xml
+    # 1. Generate Master sitemap.xml (with <sitemapindex> if > 5,000 URLs)
     # -------------------------------------------------------------
-    sitemap_lines = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ]
+    MAX_URLS_PER_SITEMAP = 5000
+    url_blocks = []
     for loc, freq, priority in static_urls:
-        sitemap_lines.extend([
+        url_blocks.append([
             '  <url>',
             f'    <loc>{html.escape(loc)}</loc>',
             f'    <lastmod>{today_str}</lastmod>',
@@ -161,7 +175,7 @@ def update_sitemap_xml(top_articles: list):
         art_id = art.get("id")
         pub_date = (art.get("published_at") or today_str)[:10]
         loc = html.escape(f"{settings.SITE_URL}/article/{art_id}")
-        sitemap_lines.extend([
+        url_blocks.append([
             '  <url>',
             f'    <loc>{loc}</loc>',
             f'    <lastmod>{pub_date}</lastmod>',
@@ -169,12 +183,61 @@ def update_sitemap_xml(top_articles: list):
             '    <priority>0.75</priority>',
             '  </url>',
         ])
-    sitemap_lines.append('</urlset>')
 
     sitemap_path = os.path.join(frontend_dir, "sitemap.xml")
-    with open(sitemap_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(sitemap_lines) + "\n")
-    logger.info(f"🗺️  Generated Master XML Sitemap at {sitemap_path}")
+    generated_sitemap_paths = [sitemap_path]
+    dist_dir = os.path.join(frontend_dir, "dist")
+
+    # Remove any stale paginated sitemap-<n>.xml files before writing
+    for target_dir in (frontend_dir, dist_dir):
+        if os.path.isdir(target_dir):
+            for fname in os.listdir(target_dir):
+                if fname.startswith("sitemap-") and fname.endswith(".xml") and fname[8:-4].isdigit():
+                    os.remove(os.path.join(target_dir, fname))
+
+    if len(url_blocks) <= MAX_URLS_PER_SITEMAP:
+        sitemap_lines = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ]
+        for block in url_blocks:
+            sitemap_lines.extend(block)
+        sitemap_lines.append('</urlset>')
+        with open(sitemap_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(sitemap_lines) + "\n")
+        logger.info(f"🗺️  Generated Master XML Sitemap ({len(url_blocks)} URLs) at {sitemap_path}")
+    else:
+        index_lines = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ]
+        for page_idx, start in enumerate(range(0, len(url_blocks), MAX_URLS_PER_SITEMAP), start=1):
+            chunk = url_blocks[start : start + MAX_URLS_PER_SITEMAP]
+            chunk_name = f"sitemap-{page_idx}.xml"
+            chunk_path = os.path.join(frontend_dir, chunk_name)
+            chunk_lines = [
+                '<?xml version="1.0" encoding="UTF-8"?>',
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            ]
+            for block in chunk:
+                chunk_lines.extend(block)
+            chunk_lines.append('</urlset>')
+            with open(chunk_path, "w", encoding="utf-8") as f:
+                f.write("\n".join(chunk_lines) + "\n")
+            generated_sitemap_paths.append(chunk_path)
+            index_lines.extend([
+                '  <sitemap>',
+                f'    <loc>{html.escape(f"{settings.SITE_URL}/{chunk_name}")}</loc>',
+                f'    <lastmod>{today_str}</lastmod>',
+                '  </sitemap>',
+            ])
+        index_lines.append('</sitemapindex>')
+        with open(sitemap_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(index_lines) + "\n")
+        logger.info(
+            f"🗺️  Generated Paginated XML Sitemap Index ({len(url_blocks)} URLs across "
+            f"{len(generated_sitemap_paths) - 1} sitemaps) at {sitemap_path}"
+        )
 
     # -------------------------------------------------------------
     # 2. Generate Google News Dedicated sitemap-news.xml (Last 48 Hours)
@@ -237,7 +300,7 @@ def update_sitemap_xml(top_articles: list):
         f'    <atom:link href="{html.escape(f"{settings.SITE_URL}/rss.xml")}" rel="self" type="application/rss+xml"/>',
         f'    <lastBuildDate>{today_dt.strftime("%a, %d %b %Y %H:%M:%S GMT")}</lastBuildDate>',
     ]
-    for art in top_articles[:30]:
+    for art in top_articles[:50]:
         art_id = art.get("id")
         title = html.escape(art.get("title") or "")
         summary = html.escape(art.get("summary") or "")
@@ -260,9 +323,8 @@ def update_sitemap_xml(top_articles: list):
         f.write("\n".join(rss_lines) + "\n")
     logger.info(f"📡 Generated Google Publisher RSS Feed at {rss_path}")
 
-    dist_dir = os.path.join(frontend_dir, "dist")
     if os.path.isdir(dist_dir):
-        for src_path in (sitemap_path, news_sitemap_path, rss_path):
+        for src_path in (*generated_sitemap_paths, news_sitemap_path, rss_path):
             shutil.copy2(src_path, os.path.join(dist_dir, os.path.basename(src_path)))
 
 
