@@ -51,28 +51,121 @@ function renderFeedError(container, message, retry) {
   container.querySelector('.feed-retry')?.addEventListener('click', retry);
 }
 
+function renderEmptyState(container, options = {}) {
+  if (!container) return;
+  const {
+    isSearch = false,
+    query = '',
+    title,
+    description,
+    actionLabel,
+    actionHref,
+    onReset,
+    resetLabel = 'Clear filters'
+  } = options;
+
+  const resolvedTitle = title || (isSearch
+    ? (query ? `No stories match "${query}"` : 'No matching stories found')
+    : 'Nothing here yet');
+  const resolvedDesc = description || (isSearch
+    ? 'Try different keywords, check your spelling, or clear active filters.'
+    : 'Stories and updates will appear here once available.');
+  const resolvedActionLabel = actionLabel !== undefined ? actionLabel : (isSearch ? '' : 'Browse Top Stories');
+  const resolvedActionHref = actionHref !== undefined ? actionHref : (isSearch ? '' : '/home.html');
+
+  const safeHref = resolvedActionHref
+    ? (resolvedActionHref.startsWith('/') ? sanitize(resolvedActionHref) : (safeUrl(resolvedActionHref) || '/home.html'))
+    : '';
+  const actionHtml = safeHref && resolvedActionLabel
+    ? `<a href="${safeHref}" class="btn btn-primary btn-sm">${sanitize(resolvedActionLabel)} &rarr;</a>`
+    : '';
+  const resetHtml = typeof onReset === 'function'
+    ? `<button type="button" class="btn btn-secondary btn-sm empty-state-reset">${sanitize(resetLabel)}</button>`
+    : '';
+
+  container.innerHTML = `
+    <div class="card feed-state p-12 text-center w-full" style="grid-column: 1 / -1; background: var(--bg-surface-1); border-color: var(--border-light);">
+      <h2 class="heading-md mb-2">${sanitize(resolvedTitle)}</h2>
+      <p class="text-xs text-secondary mb-6" style="max-width: 440px; margin-left: auto; margin-right: auto;">${sanitize(resolvedDesc)}</p>
+      <div class="flex items-center justify-center gap-3" style="flex-wrap: wrap;">
+        ${resetHtml}
+        ${actionHtml}
+      </div>
+    </div>
+  `;
+
+  if (typeof onReset === 'function') {
+    container.querySelector('.empty-state-reset')?.addEventListener('click', onReset);
+  }
+}
+window.renderEmptyState = renderEmptyState;
+
 function showToast(message, type = 'info') {
   let container = document.getElementById('toastContainer');
   if (!container) {
     container = document.createElement('div');
     container.id = 'toastContainer';
     container.className = 'toast-container';
+    container.setAttribute('role', 'status');
+    container.setAttribute('aria-live', 'polite');
     document.body.appendChild(container);
+  }
+
+  const mobileNav = document.querySelector('.mobile-bottom-nav');
+  const mobileNavHeight = mobileNav ? mobileNav.getBoundingClientRect().height : 0;
+  if (mobileNavHeight > 0 || window.innerWidth <= 768) {
+    const offset = Math.max(74, Math.ceil(mobileNavHeight) + 16);
+    container.style.bottom = `calc(${offset}px + env(safe-area-inset-bottom, 0px))`;
+  } else {
+    container.style.bottom = '';
+  }
+
+  while (container.children.length >= 2 && container.firstElementChild) {
+    container.removeChild(container.firstElementChild);
   }
 
   const toast = document.createElement('div');
   toast.className = 'toast';
+  toast.style.display = 'flex';
+  toast.style.alignItems = 'center';
+  toast.style.justifyContent = 'space-between';
+  toast.style.gap = '12px';
   if (type === 'success') toast.style.borderLeft = '4px solid var(--accent)';
   if (type === 'error') toast.style.borderLeft = '4px solid var(--disputed)';
-  toast.textContent = message;
 
-  container.appendChild(toast);
-  setTimeout(() => {
+  const msgEl = document.createElement('span');
+  msgEl.className = 'toast-message';
+  msgEl.style.flex = '1';
+  msgEl.textContent = message;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'toast-close';
+  closeBtn.setAttribute('aria-label', 'Dismiss notification');
+  closeBtn.setAttribute('title', 'Dismiss notification');
+  closeBtn.textContent = '×';
+  closeBtn.style.cssText = 'background:transparent;border:none;color:var(--text-muted);font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;flex-shrink:0;border-radius:4px;';
+
+  let dismissed = false;
+  let autoDismissTimer = null;
+  const dismissToast = () => {
+    if (dismissed) return;
+    dismissed = true;
+    clearTimeout(autoDismissTimer);
     toast.style.opacity = '0';
     toast.style.transform = 'translate3d(0, 12px, 0) scale(0.96)';
     setTimeout(() => toast.remove(), 300);
-  }, 3500);
+  };
+
+  closeBtn.addEventListener('click', dismissToast);
+
+  toast.appendChild(msgEl);
+  toast.appendChild(closeBtn);
+  container.appendChild(toast);
+
+  autoDismissTimer = setTimeout(dismissToast, 3500);
 }
+window.showToast = showToast;
 
 const TOPIC_PHOTO_POOLS = {
   'oil_energy': [

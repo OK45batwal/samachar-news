@@ -46,7 +46,7 @@
   }
   </script>
   <script>
-    const savedTheme = localStorage.getItem('samachar_theme') || 'dark';
+    const savedTheme = localStorage.getItem('samachar_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
   <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
@@ -304,7 +304,16 @@
           document.getElementById('trendingCountBadge').textContent = `(${stories.length} Dispatches)`;
         } else {
           spotlight.style.display = 'none';
-          grid.innerHTML = '<div class="p-8 text-center text-secondary w-full" style="grid-column:1/-1">No trending stories found.</div>';
+          document.getElementById('trendingCountBadge').textContent = '(0 Dispatches)';
+          renderEmptyState(grid, {
+            isSearch: false,
+            title: 'No trending dispatches right now',
+            description: 'Wire velocity rankings update continuously as stories are corroborated across sources. Refresh the feed or explore all latest dispatches.',
+            actionLabel: 'Explore Latest Feed',
+            actionHref: '/latest.html',
+            resetLabel: 'Refresh Feed',
+            onReset: loadTrendingNews
+          });
         }
       } catch (err) {
         spotlight.style.display = 'none';

@@ -18,7 +18,7 @@ function safeUrl(url) {
 }
 
 (function() {
-  const saved = localStorage.getItem('samachar_theme') || 'dark';
+  const saved = localStorage.getItem('samachar_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   document.documentElement.setAttribute('data-theme', saved);
 })();
 
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  const initialTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const initialTheme = document.documentElement.getAttribute('data-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   updateThemeIcon(initialTheme);
 
   if (themeToggleBtn) {
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <input type="text" id="globalSearch" placeholder="Search news, claims, topics (Press Enter to view all)..." style="flex:1;min-width:0;width:auto;background:transparent;border:none!important;outline:none!important;box-shadow:none!important;font-size:15px;font-weight:500;color:var(--text-primary);padding:4px 0;margin:0;" autocomplete="off" />
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
             <kbd class="hide-mobile" style="font-family:monospace;font-size:10px;padding:3px 7px;background:var(--bg-surface-3);border:1px solid var(--border);border-radius:5px;color:var(--text-secondary);">ESC</kbd>
-            <button id="closeSearchModalBtn" type="button" style="background:transparent;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;padding:4px 8px;line-height:1;border-radius:4px;" title="Close">✕</button>
+            <button id="closeSearchModalBtn" type="button" style="background:transparent;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;padding:4px 8px;line-height:1;border-radius:4px;" title="Close" aria-label="Close search modal">✕</button>
           </div>
         </div>
         
@@ -270,18 +270,29 @@ document.addEventListener('DOMContentLoaded', () => {
   function getFocusableElements(container) {
     if (!container) return [];
     return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => {
-      if (el.disabled || el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true') {
+      if (el.disabled || el.closest('[hidden], [aria-hidden="true"]')) {
         return false;
       }
-      const style = window.getComputedStyle(el);
-      return style.display !== 'none' && style.visibility !== 'hidden';
+      let cur = el;
+      while (cur && cur !== container) {
+        const style = window.getComputedStyle(cur);
+        if (style.display === 'none' || style.visibility === 'hidden') {
+          return false;
+        }
+        cur = cur.parentElement;
+      }
+      return true;
     });
   }
 
   function createFocusTrap(container, onEscape) {
+    let isActive = false;
+
     const handleKeydown = (e) => {
+      if (!isActive || !container) return;
       if (e.key === 'Escape') {
         e.preventDefault();
+        e.stopPropagation();
         if (typeof onEscape === 'function') onEscape();
         return;
       }
@@ -310,9 +321,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     return {
       activate() {
+        if (isActive || !container) return;
+        isActive = true;
         document.addEventListener('keydown', handleKeydown, true);
       },
       deactivate() {
+        if (!isActive) return;
+        isActive = false;
         document.removeEventListener('keydown', handleKeydown, true);
       }
     };
@@ -328,12 +343,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchFocusTrap = createFocusTrap(globalSearchModal || searchOverlay, () => closeSearch());
 
   function openSearch(opener) {
-    if (searchOverlay) {
-      searchOpenerEl = opener || document.activeElement;
-      searchOverlay.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-      searchFocusTrap.activate();
-      globalSearchInput?.focus();
+    if (!searchOverlay || searchOverlay.style.display === 'flex') return;
+    searchOpenerEl = opener || document.activeElement;
+    searchOverlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    searchFocusTrap.activate();
+    if (globalSearchInput) {
+      globalSearchInput.focus();
+    } else {
+      getFocusableElements(globalSearchModal || searchOverlay)[0]?.focus();
     }
   }
 
@@ -500,7 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <a href="/home.html" class="logo" style="text-decoration:none;">
             <span>SAMACHAR</span><span class="logo-dot"></span>
           </a>
-          <button id="closeSidebarBtn" class="btn btn-icon btn-ghost" style="padding:6px;border-radius:50%;" title="Close Menu">
+          <button id="closeSidebarBtn" class="btn btn-icon btn-ghost" style="padding:6px;border-radius:50%;" title="Close Menu" aria-label="Close navigation menu">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
@@ -597,6 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const openSidebar = (e) => {
       if (e) e.preventDefault();
+      if (sidebar.classList.contains('active')) return;
       sidebarOpenerEl = (e && e.currentTarget) || document.activeElement;
       sidebar.classList.add('active');
       sidebarOverlay.classList.add('active');

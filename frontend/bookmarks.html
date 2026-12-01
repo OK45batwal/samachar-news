@@ -23,7 +23,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/icons/favicon.svg" />
   <script>
-    const savedTheme = localStorage.getItem('samachar_theme') || 'dark';
+    const savedTheme = localStorage.getItem('samachar_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.setAttribute('data-theme', savedTheme);
     if (!localStorage.getItem('samachar_token')) {
       window.location.replace('/index.html');
@@ -266,18 +266,34 @@
             </article>
           `;
         }).join('');
+      } else if (!data || data.length === 0) {
+        renderEmptyState(listEl, {
+          isSearch: false,
+          title: 'Save your first story',
+          description: 'Bookmark articles while reading to build your personal research archive with original sources and timestamps.',
+          actionLabel: 'Save your first story',
+          actionHref: '/home.html'
+        });
       } else {
-        listEl.innerHTML = `
-          <div class="card p-12 text-center w-full" style="grid-column: 1 / -1; background: var(--bg-surface-1); border-color: var(--border-light);">
-            <h2 class="heading-md mb-2">No Saved Bookmarks Found</h2>
-            <p class="text-xs text-secondary mb-6" style="max-width: 420px; margin-left: auto; margin-right: auto;">
-              No saved articles match your current search or category filter.
-            </p>
-            <a href="/home.html" class="btn btn-primary btn-sm">
-              Explore the feed &rarr;
-            </a>
-          </div>
-        `;
+        renderEmptyState(listEl, {
+          isSearch: true,
+          query: inPageSearchQuery,
+          title: 'No matching bookmarks',
+          description: inPageSearchQuery
+            ? `No saved articles match "${inPageSearchQuery}" in this category.`
+            : 'No saved articles found in this category yet.',
+          resetLabel: 'Show all saved',
+          onReset: () => {
+            currentFilter = 'all';
+            inPageSearchQuery = '';
+            const searchInput = document.getElementById('bookmarkSearchInput');
+            if (searchInput) searchInput.value = '';
+            document.querySelectorAll('#bookmarkFilters .category-link').forEach((b, idx) => {
+              b.classList.toggle('active', idx === 0);
+            });
+            renderBookmarksGrid(allBookmarksData);
+          }
+        });
       }
     }
 
