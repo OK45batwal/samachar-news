@@ -14,7 +14,8 @@
   </script>
   <title>Article Intelligence — Samachar</title>
   <meta name="description" content="News analysis, audio briefing, and a credibility scorecard on Samachar." />
-  <meta name="theme-color" content="#08090C" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f5" />
   <meta name="google-site-verification" content="y1yKC726BkRyIqH8XwTVOD4KXPL0Yxa5A4QhDcxMl4k" />
   <meta name="google-site-verification" content="google37ad5f54b5d08314" />
   <link rel="canonical" id="canonicalLink" href="https://samachar-news.antideploy.app/article.html" />
@@ -36,9 +37,10 @@
   <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/icons/favicon.svg" />
   <script>
-    const savedTheme = localStorage.getItem('samachar_theme') || 'dark';
+    const savedTheme = localStorage.getItem('samachar_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
+  <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
   <style>
     .reading-progress {
       position: fixed;
@@ -50,13 +52,44 @@
       z-index: 2000;
       transition: width 0.1s ease;
     }
+    .article-main {
+      max-width: 820px;
+      margin: 0 auto 64px;
+    }
     .article-hero-img {
       width: 100%;
       max-height: 440px;
       object-fit: cover;
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 0;
+    }
+    .article-cover-frame {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .article-cover-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .article-cover-credit { font-weight: 600; }
+    .article-img-source-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
     }
     .article-body-text {
       font-family: var(--font-editorial);
@@ -88,7 +121,7 @@
     .evidence-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0, 0, 0, 0.75);
       backdrop-filter: blur(10px);
       z-index: 2500;
       display: none;
@@ -99,8 +132,209 @@
     .evidence-modal.active {
       display: flex;
     }
+    .evidence-modal-card {
+      max-width: 540px;
+      width: 100%;
+      background: var(--bg-surface-1);
+      border-color: var(--border-light);
+      box-shadow: var(--shadow-lg);
+    }
+    #headerSearchClearBtn,
+    #headerSearchDropdown {
+      display: none;
+    }
+    .is-hidden {
+      display: none !important;
+    }
+    .ml-auto { margin-left: auto; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1-min { flex: 1; min-width: 220px; }
+    .inline-flex { display: inline-flex; }
+    .leading-relaxed { line-height: 1.65; }
+    .leading-loose { line-height: 1.75; }
+    .pre-line { white-space: pre-line; }
+    .surface-card-1 {
+      background: var(--bg-surface-1);
+      border-color: var(--border-light);
+    }
+    .surface-card-2 {
+      background: var(--bg-surface-2);
+      border-color: var(--border-light);
+    }
+    .surface-card-accent {
+      background: var(--bg-surface-2);
+      border-color: var(--border-light);
+      border-left: 4px solid var(--accent);
+    }
+    .surface-card-accent-sm {
+      background: var(--bg-surface-2);
+      border-left: 3px solid var(--accent);
+    }
+    .badge-compact {
+      font-size: 10px;
+      padding: 2px 8px;
+    }
+    .article-source-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .btn-copilot-trigger {
+      background: var(--accent);
+      color: var(--on-accent, var(--bg-base));
+      font-weight: 700;
+    }
+    .btn-original-wire {
+      white-space: nowrap;
+      padding: 10px 18px;
+      font-weight: 600;
+    }
+    .copilot-send-btn {
+      padding: 0 14px;
+      background: var(--accent);
+      color: var(--on-accent, var(--bg-base));
+    }
+    .copilot-heading {
+      font-size: 15px;
+      margin-bottom: 0;
+    }
+    .article-footer-desc {
+      max-width: 320px;
+      line-height: 1.7;
+    }
+    .article-eli5-analogy {
+      line-height: 1.75;
+      font-weight: 500;
+    }
+    .radar-sweep-sm {
+      width: 10px;
+      height: 10px;
+    }
+    .truth-orb-value {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+    .truth-orb-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .claim-card-inspectable {
+      cursor: pointer;
+    }
+    /* Skeleton dimensions */
+    .skeleton-meta { width: 34%; height: 14px; }
+    .skeleton-title-1 { width: 92%; height: 38px; }
+    .skeleton-title-2 { width: 68%; height: 38px; }
+    .skeleton-hero { width: 100%; height: 340px; }
+    .skeleton-body-1 { width: 100%; height: 16px; }
+    .skeleton-body-2 { width: 96%; height: 16px; }
+    .skeleton-body-3 { width: 88%; height: 16px; }
+
+    /* Tabbed Analysis Disclosure (#7) */
+    .analysis-disclosure {
+      background: var(--bg-surface-1);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-8, 32px);
+      overflow: hidden;
+    }
+    .analysis-disclosure-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      list-style: none;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-surface-2);
+      user-select: none;
+    }
+    .analysis-disclosure-summary::-webkit-details-marker {
+      display: none;
+    }
+    .analysis-disclosure-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .analysis-disclosure-chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .analysis-disclosure[open] .analysis-disclosure-chevron {
+      transform: rotate(180deg);
+    }
+    .analysis-disclosure-body {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .analysis-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .analysis-tab-btn {
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      font-size: var(--text-xs, 0.875rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .analysis-tab-btn[aria-selected="true"],
+    .analysis-tab-btn.active {
+      background: var(--accent);
+      color: var(--on-accent, var(--bg-base));
+      border-color: var(--accent);
+    }
+    .analysis-tab-panel {
+      display: none;
+    }
+    .analysis-tab-panel.active {
+      display: block;
+    }
+
+    /* Mobile Copilot Floating Action Button (#14) */
+    .article-copilot-fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+      z-index: var(--z-fab, 1300);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-full, 9999px);
+      border: 1px solid var(--accent-border, var(--accent));
+      background: var(--accent);
+      color: var(--on-accent, var(--bg-base));
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
   </style>
-  <link rel="stylesheet" href="/assets/css/paper.css?v=13.0" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -156,10 +390,10 @@
         <div class="search-box-inner">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="search-box-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
           <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search news, facts, topics..." autocomplete="off" aria-label="Search news, facts and topics" />
-          <button type="button" id="headerSearchClearBtn" class="search-box-clear" style="display:none;" title="Clear" aria-label="Clear search">✕</button>
+          <button type="button" id="headerSearchClearBtn" class="search-box-clear" title="Clear" aria-label="Clear search">✕</button>
           <kbd class="search-box-kbd hide-mobile">⌘K</kbd>
         </div>
-        <div id="headerSearchDropdown" class="header-search-dropdown" style="display:none;"></div>
+        <div id="headerSearchDropdown" class="header-search-dropdown"></div>
       </div>
 
       <div class="flex items-center gap-3">
@@ -182,53 +416,53 @@
         <a href="/latest.html?cat=health" class="category-link" data-cat="health">Health</a>
         <a href="/latest.html?cat=sports" class="category-link" data-cat="sports">Sports</a>
         <a href="/latest.html?cat=entertainment" class="category-link" data-cat="entertainment">Entertainment</a>
-        <a href="/factcheck.html" class="category-link text-accent font-semibold" style="margin-left:auto;">Fact Check Workbench</a>
+        <a href="/factcheck.html" class="category-link text-accent font-semibold ml-auto">Fact Check Workbench</a>
       </div>
     </nav>
   </header>
 
   <!-- Main Container -->
-  <main id="mainContent" class="container py-8" style="max-width: 820px; margin: 0 auto 64px;">
+  <main id="mainContent" class="container py-8 article-main">
 
     <!-- Loading Skeleton -->
     <div id="articleSkeleton" aria-busy="true" aria-label="Loading article">
-      <div class="skeleton skeleton-line mb-4" style="width: 34%; height: 14px;"></div>
-      <div class="skeleton skeleton-line mb-3" style="width: 92%; height: 38px;"></div>
-      <div class="skeleton skeleton-line mb-6" style="width: 68%; height: 38px;"></div>
-      <div class="skeleton mb-6" style="width: 100%; height: 340px;"></div>
-      <div class="skeleton skeleton-line mb-3" style="width: 100%; height: 16px;"></div>
-      <div class="skeleton skeleton-line mb-3" style="width: 96%; height: 16px;"></div>
-      <div class="skeleton skeleton-line mb-3" style="width: 88%; height: 16px;"></div>
+      <div class="skeleton skeleton-line mb-4 skeleton-meta"></div>
+      <div class="skeleton skeleton-line mb-3 skeleton-title-1"></div>
+      <div class="skeleton skeleton-line mb-6 skeleton-title-2"></div>
+      <div class="skeleton mb-6 skeleton-hero"></div>
+      <div class="skeleton skeleton-line mb-3 skeleton-body-1"></div>
+      <div class="skeleton skeleton-line mb-3 skeleton-body-2"></div>
+      <div class="skeleton skeleton-line mb-3 skeleton-body-3"></div>
     </div>
 
     <!-- Error / Not Found State -->
-    <div id="articleError" style="display: none;"></div>
+    <div id="articleError" class="is-hidden" role="alert"></div>
 
     <!-- Article Content -->
-    <div id="articleContent" style="display: none;">
+    <div id="articleContent" class="is-hidden">
 
     <!-- Category & Time -->
-    <div class="flex items-center gap-3 mb-3" style="flex-wrap: wrap;">
+    <div class="flex items-center gap-3 mb-3 flex-wrap">
       <span class="badge badge-verified" id="articleBadge">READING WIRE</span>
       <span class="text-xs text-accent font-semibold" id="articleCategory">Technology</span>
       <span class="text-xs text-muted">·</span>
       <span class="text-xs text-muted" id="articleDate">Just now</span>
-      <span class="text-xs text-muted" id="articleReadTimeSep" style="display:none;">·</span>
-      <span class="text-xs text-muted font-mono" id="articleReadTime" style="display:none;">~1 min read</span>
+      <span class="text-xs text-muted is-hidden" id="articleReadTimeSep">·</span>
+      <span class="text-xs text-muted font-mono is-hidden" id="articleReadTime">~1 min read</span>
     </div>
 
     <!-- Article Headline -->
     <h1 class="heading-xl mb-4" id="articleTitle">Loading Article...</h1>
 
     <!-- Author, Source & Action Buttons -->
-    <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-bottom" style="flex-wrap: wrap;">
+    <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-bottom flex-wrap">
       <div class="flex items-center gap-2 text-xs text-secondary">
-        <span>Reporting by <strong id="articleAuthor" style="color:var(--text-primary)">Editorial Wire</strong></span>
+        <span>Reporting by <strong id="articleAuthor" class="text-primary">Editorial Wire</strong></span>
         <span>·</span>
-        <span>Primary Wire: <a id="articleSourceLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:3px;" title="Open primary wire dispatch"><span id="articleSource">Reuters</span> <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></a></span>
+        <span>Primary Wire: <a id="articleSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="article-source-link" title="Open primary wire dispatch"><span id="articleSource">Reuters</span> <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></a></span>
       </div>
       <div class="flex items-center gap-2 article-action-buttons">
-        <button id="openCopilotBtn" class="btn btn-primary btn-sm flex items-center gap-1" style="background:var(--accent);color:#000;font-weight:700;box-shadow:0 0 14px rgba(0,240,255,0.3);" title="Open Socratic Copilot">
+        <button id="openCopilotBtn" class="btn btn-primary btn-sm flex items-center gap-1 btn-copilot-trigger" title="Open Socratic Copilot">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           Ask Copilot
         </button>
@@ -251,21 +485,6 @@
       </div>
     </div>
 
-    <!-- Wire Summary Banner (shown above the fold when body < 800 chars) -->
-    <div id="wireSummaryBanner" class="wire-summary-banner" style="display: none;">
-      <div style="flex: 1; min-width: 220px;">
-        <div class="flex items-center gap-2 mb-1">
-          <span class="badge badge-verified">WIRE SUMMARY</span>
-        </div>
-        <p class="text-xs text-secondary mb-0" style="line-height: 1.55;">
-          This dispatch is a brief wire summary. Continue to the primary publisher for the complete report.
-        </p>
-      </div>
-      <a id="wireSummaryCta" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm wire-summary-cta">
-        Read the full report ↗
-      </a>
-    </div>
-
     <!-- Audio Briefing Player -->
     <div class="audio-player-bar" id="audioPlayerContainer">
       <div class="flex items-center gap-3">
@@ -273,7 +492,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           <span id="audioPlayText">Listen to Story</span>
         </button>
-        <div id="audioVisualizerBars" class="soundwave-visualizer" style="display: none;">
+        <div id="audioVisualizerBars" class="soundwave-visualizer is-hidden">
           <span class="soundwave-bar"></span>
           <span class="soundwave-bar"></span>
           <span class="soundwave-bar"></span>
@@ -289,12 +508,12 @@
 
     <!-- Lead Editorial Cover Image & Wire Attribution -->
     <div class="article-hero-wrapper mb-6">
-      <div style="position:relative;border-radius:var(--radius-lg);overflow:hidden;">
-        <img id="articleImage" src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80" alt="News Cover Photo" class="article-hero-img" width="1200" height="675" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;if(typeof getCategoryDefaultImage==='function'){this.src=getCategoryDefaultImage('world');}" style="margin-bottom:0;" />
-        <div style="position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);padding:4px 10px;border-radius:var(--radius-sm);color:#fff;font-size:11px;display:flex;align-items:center;gap:6px;">
+      <div class="article-cover-frame">
+        <img id="articleImage" src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80" alt="News Cover Photo" class="article-hero-img" width="1200" height="675" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;if(typeof getCategoryDefaultImage==='function'){this.src=getCategoryDefaultImage('world');}" />
+        <div class="article-cover-badge">
           <span>Cover Photograph</span>
           <span>·</span>
-          <span id="articleCoverCredit" style="font-weight:600">Editorial Wire Archive</span>
+          <span id="articleCoverCredit" class="article-cover-credit">Editorial Wire Archive</span>
         </div>
       </div>
       <div class="flex items-center justify-between text-xs text-muted mt-2 px-1">
@@ -302,7 +521,7 @@
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           Wire media dispatch
         </span>
-        <a id="articleImageSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hover-accent" style="color:var(--text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px;">
+        <a id="articleImageSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hover-accent article-img-source-link">
           <span id="articleImageSourceLabel">View Source Wire</span> ↗
         </a>
       </div>
@@ -334,7 +553,7 @@
     <div id="depthPanesContainer" class="mb-8">
       <!-- Pane 1: 15s Radar -->
       <div id="paneRadar" class="depth-view-pane">
-        <div class="card p-6" style="background:var(--bg-surface-1);border-color:var(--border-light);">
+        <div class="card p-6 surface-card-1">
           <div class="flex items-center justify-between mb-4 pb-2 border-bottom">
             <div class="flex items-center gap-2">
               <span class="badge badge-verified">15-SECOND RADAR</span>
@@ -349,27 +568,27 @@
 
       <!-- Pane 2: 2m Brief -->
       <div id="paneBrief" class="depth-view-pane">
-        <div class="card p-6" style="background:var(--bg-surface-1);border-color:var(--border-light);">
+        <div class="card p-6 surface-card-1">
           <div class="flex items-center justify-between mb-4 pb-2 border-bottom">
             <span class="badge badge-verified">EXECUTIVE BRIEFING</span>
             <span class="text-xs text-muted font-mono">Reading Time: ~90s</span>
           </div>
           
           <h4 class="text-xs font-bold text-accent uppercase tracking-wider mb-1">What Happened</h4>
-          <p class="text-sm text-secondary mb-4" id="briefWhatHappened" style="line-height:1.7;"></p>
+          <p class="text-sm text-secondary mb-4 leading-relaxed" id="briefWhatHappened"></p>
           
           <h4 class="text-xs font-bold text-accent uppercase tracking-wider mb-1">Why It Matters</h4>
-          <p class="text-sm text-secondary mb-4" id="briefWhyItMatters" style="line-height:1.7;"></p>
+          <p class="text-sm text-secondary mb-4 leading-relaxed" id="briefWhyItMatters"></p>
           
           <h4 class="text-xs font-bold text-accent uppercase tracking-wider mb-2">Stakeholder Matrix</h4>
           <div class="brief-stakeholder-grid">
             <div class="brief-gain-box">
               <div class="text-xs font-bold text-success mb-1">WHO BENEFITS / GAINS</div>
-              <p class="text-xs text-secondary mb-0" id="briefBeneficiaries" style="line-height:1.5;"></p>
+              <p class="text-xs text-secondary mb-0 leading-relaxed" id="briefBeneficiaries"></p>
             </div>
             <div class="brief-loss-box">
               <div class="text-xs font-bold text-danger mb-1">WHO IS CHALLENGED / LOSES</div>
-              <p class="text-xs text-secondary mb-0" id="briefDisadvantaged" style="line-height:1.5;"></p>
+              <p class="text-xs text-secondary mb-0 leading-relaxed" id="briefDisadvantaged"></p>
             </div>
           </div>
 
@@ -382,33 +601,48 @@
       <!-- Pane 3: Deep Dive (Full Article Content) -->
       <div id="paneDeep" class="depth-view-pane active">
         <!-- Executive Takeaways Box -->
-        <div class="card p-5 mb-6" style="background:var(--bg-surface-2);border-left:4px solid var(--accent)">
+        <div class="card p-5 mb-6 surface-card-accent">
           <div class="text-xs font-bold text-accent mb-2 uppercase tracking-wide flex items-center gap-2">
             <span id="articleSummaryLabel">EXECUTIVE INTELLIGENCE SUMMARY</span>
           </div>
-          <p class="text-sm text-secondary" id="articleSummaryText" style="line-height:1.75"></p>
+          <p class="text-sm text-secondary leading-loose" id="articleSummaryText"></p>
         </div>
 
         <div class="article-body-text mb-6" id="articleBody">
           <p>Loading full story content...</p>
         </div>
+
+        <!-- Wire Summary Banner (shown beside/below the body when body < 800 chars) -->
+        <div id="wireSummaryBanner" class="wire-summary-banner is-hidden">
+          <div class="flex-1-min">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="badge badge-verified">Wire summary</span>
+            </div>
+            <p class="text-xs text-secondary mb-0 leading-relaxed">
+              This dispatch is a brief wire summary. Continue to the primary publisher for the complete report.
+            </p>
+          </div>
+          <a id="wireSummaryCta" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm wire-summary-cta">
+            Read the full report ↗
+          </a>
+        </div>
       </div>
 
       <!-- Pane 4: ELI5 (Explain Like I'm 5) -->
       <div id="paneEli5" class="depth-view-pane">
-        <div class="card p-6" style="background:var(--bg-surface-1);border-color:var(--border-light);">
+        <div class="card p-6 surface-card-1">
           <div class="badge badge-verified mb-3">EXPLAIN LIKE I'M 5</div>
           <div class="eli5-analogy-box">
             <div class="flex items-center gap-2 text-xs font-bold text-warning uppercase mb-2">
               <span>Everyday Analogy</span>
             </div>
-            <p class="text-sm text-primary mb-3" id="eli5AnalogyText" style="line-height:1.75;font-weight:500;"></p>
+            <p class="text-sm text-primary mb-3 article-eli5-analogy" id="eli5AnalogyText"></p>
             <div class="text-xs text-secondary"><strong>The Core Concept:</strong> <span id="eli5BigIdeaText"></span></div>
           </div>
           
-          <div class="card p-4 mb-4" style="background:var(--bg-surface-2);border-left:3px solid var(--accent)">
+          <div class="card p-4 mb-4 surface-card-accent-sm">
             <h4 class="text-xs font-bold text-accent uppercase mb-1">Why should you care?</h4>
-            <p class="text-xs text-secondary mb-0" id="eli5WhyCareText" style="line-height:1.6"></p>
+            <p class="text-xs text-secondary mb-0 leading-relaxed" id="eli5WhyCareText"></p>
           </div>
 
           <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-2">Plain English Jargon Buster</h4>
@@ -417,130 +651,21 @@
       </div>
     </div>
 
-    <!-- Personal Impact Simulator -->
-    <div class="card p-6 mb-8" style="background: var(--bg-surface-2); border-left: 4px solid var(--accent); border-color: var(--border-light);">
-      <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap;gap:8px;">
-        <div class="flex items-center gap-2">
-          <span class="badge badge-verified" style="font-size:10px;">PERSONAL IMPACT SIMULATOR</span>
-          <span class="text-xs text-muted">What does this story mean for YOU?</span>
-        </div>
-        <span class="font-mono text-xs text-accent font-bold" id="impactRelevanceScore">92% Relevance</span>
-      </div>
-
-      <div class="impact-persona-pills">
-        <button type="button" class="impact-pill-btn active" data-persona="consumer">Consumer & Household</button>
-        <button type="button" class="impact-pill-btn" data-persona="developer">Tech & Developer</button>
-        <button type="button" class="impact-pill-btn" data-persona="investor">Investor & Founder</button>
-        <button type="button" class="impact-pill-btn" data-persona="student">Student & Researcher</button>
-      </div>
-
-      <div class="card p-4" style="background:var(--bg-surface-1);border-color:var(--border-light);">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs text-muted uppercase font-bold" id="impactPersonaTitle">Consumer & Household Impact</span>
-          <span class="badge badge-verified" id="impactLevelBadge">High Direct Impact</span>
-        </div>
-        <p class="text-xs text-primary mb-3" id="impactTakeawayText" style="line-height:1.6;"></p>
-        <div class="text-xs text-secondary pt-2 border-top">
-          <strong>Recommended Action:</strong> <span id="impactActionText"></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Truth & Credibility Scorecard (3D Holographic Standard) -->
-    <div class="scorecard-banner mb-8" id="articleScorecard">
-      <div class="flex items-center justify-between mb-3 layer-z-20">
-        <span class="badge badge-verified" id="scorecardStatusBadge">SOURCE CHECK</span>
-        <span class="font-mono text-xs text-muted flex items-center gap-1.5">
-          <span class="radar-sweep-icon" style="width:10px;height:10px;"></span>
-          <span id="scorecardSpectrum">Neutral Analytic</span>
-        </span>
-      </div>
-
-      <div class="flex items-center justify-between gap-6 mb-4 layer-z-10" style="flex-wrap:wrap;">
-        <div style="flex:1;min-width:240px;">
-          <h3 class="heading-sm mb-2">Credibility Scorecard</h3>
-          <p class="text-xs text-secondary mb-0" style="line-height:1.6;">
-            Signals derived from the named wire source, wording and cross-source overlap. This is not an independent audit.
-          </p>
-        </div>
-        <!-- 3D Hologram Truth Orbital Orb -->
-        <div class="truth-orb-3d layer-z-30 hide-mobile" title="3D Truth Corroboration Orbit">
-          <div class="truth-ring truth-ring-1"></div>
-          <div class="truth-ring truth-ring-2"></div>
-          <div class="truth-ring truth-ring-3"></div>
-          <div class="truth-orb-core">
-            <div style="font-family:var(--font-mono);font-size:22px;font-weight:900;color:var(--accent);" id="orbCredVal">—</div>
-            <div style="font-size:9.5px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;text-transform:uppercase;">SCORE</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="scorecard-grid layer-z-10">
-        <div class="scorecard-stat">
-          <div class="val" id="scorecardCredVal">—</div>
-          <div class="text-xs text-muted mt-1">Credibility Index</div>
-        </div>
-        <div class="scorecard-stat">
-          <div class="val text-danger" id="scorecardSensVal">—</div>
-          <div class="text-xs text-muted mt-1">Sensationalism Penalty</div>
-        </div>
-        <div class="scorecard-stat">
-          <div class="val text-secondary" id="scorecardSourcesCount">—</div>
-          <div class="text-xs text-muted mt-1">Sources Cited</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dynamic Perspective Prism & Omission Radar -->
-    <div class="card p-6 mb-8" id="perspectivePrismSection" style="background: var(--bg-surface-1); border-color: var(--border-light);">
-      <div class="flex items-center justify-between mb-2" style="flex-wrap:wrap;gap:8px;">
-        <h3 class="heading-sm flex items-center gap-2">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
-          The Perspective Prism
-        </h3>
-        <span class="badge badge-verified" id="prismConsensusBadge">Not assessed</span>
-      </div>
-      <p class="text-xs text-secondary mb-4">
-        Analytical lenses for reading this story (not a cross-bureau comparison):
-      </p>
-      <div class="perspective-card-grid" id="prismPerspectiveCards"></div>
-      <div class="omission-radar-alert" id="prismOmissionAlert">
-        <div class="flex items-center gap-2 text-xs font-bold text-warning uppercase mb-1">
-          <span>OMISSION RADAR</span>
-        </div>
-        <p class="text-xs text-secondary mb-0" id="prismOmissionText">
-          Primary wires prioritize speed and economic figures. Secondary and regional outlets provide depth on civic impact.
-        </p>
-      </div>
-    </div>
-
-    <!-- Claim-by-Claim Breakdown Box -->
-    <div class="card p-6 mb-8" id="claimsSection">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="heading-sm flex items-center gap-2">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          Deconstructed Factual Assertions
-        </h3>
-        <span class="text-xs text-muted">Click any claim to inspect evidence</span>
-      </div>
-      <div id="articleClaimsList"></div>
-    </div>
-
-    <!-- Original Publisher Wire Dispatch Card -->
-    <div class="card p-6 mb-8" style="background:var(--bg-surface-2);border-left:4px solid var(--accent);border-color:var(--border-light);">
-      <div class="flex items-center justify-between gap-4" style="flex-wrap: wrap;">
-        <div style="flex:1;min-width:240px;">
+    <!-- Original Publisher Wire Dispatch Card (Story + Source First) -->
+    <div class="card p-6 mb-8 surface-card-accent">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex-1-min">
           <div class="flex items-center gap-2 mb-2">
-            <span class="badge badge-verified" style="font-size:10px;padding:2px 8px;">ORIGINAL WIRE DISPATCH</span>
+            <span class="badge badge-verified badge-compact">ORIGINAL WIRE DISPATCH</span>
             <span class="text-xs text-muted font-mono" id="sourceDomainText">source.com</span>
           </div>
-          <h4 class="heading-sm mb-1">Full Source Coverage on <span id="sourcePublisherName" style="color:var(--accent)">Reuters</span></h4>
-          <p class="text-xs text-secondary mb-0" style="line-height:1.6">
+          <h4 class="heading-sm mb-1">Full Source Coverage on <span id="sourcePublisherName" class="text-accent">Reuters</span></h4>
+          <p class="text-xs text-secondary mb-0 leading-relaxed">
             This is a wire dispatch. Read the full report, multimedia and original citations on the publisher's portal. Samachar has not independently verified the full text.
           </p>
         </div>
         <div>
-          <a id="originalSourceBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary flex items-center gap-2" style="white-space:nowrap;padding:10px 18px;font-weight:600;">
+          <a id="originalSourceBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary flex items-center gap-2 btn-original-wire">
             <span>Read Original Wire</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
           </a>
@@ -552,11 +677,158 @@
     <div class="card p-6 mb-8">
       <h3 class="heading-sm mb-2">Sources Cited</h3>
       <p class="text-xs text-secondary mb-4">Outlets named on this dispatch. Open the original wire link above to read the source.</p>
-      <div class="flex items-center gap-2" id="corroboratingSourcesChips" style="flex-wrap: wrap;"></div>
+      <div class="flex items-center gap-2 flex-wrap" id="corroboratingSourcesChips"></div>
     </div>
 
+    <!-- Tabbed Analysis Disclosure (#7): Claims, Perspective Prism, Personal Impact, Copilot -->
+    <details class="analysis-disclosure" id="analysisDisclosure">
+      <summary class="analysis-disclosure-summary">
+        <span class="analysis-disclosure-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Show analysis</span>
+          <span class="text-xs text-muted font-mono">(Claims · Perspective Prism · Personal Impact · Copilot)</span>
+        </span>
+        <span class="analysis-disclosure-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="analysis-disclosure-body">
+        <div class="analysis-tabs" role="tablist" aria-label="Article analysis modules">
+          <button type="button" class="analysis-tab-btn active" role="tab" aria-selected="true" aria-controls="analysisPanelClaims" id="analysisTabClaims" data-analysis-tab="claims">Claims &amp; Scorecard</button>
+          <button type="button" class="analysis-tab-btn" role="tab" aria-selected="false" aria-controls="analysisPanelPrism" id="analysisTabPrism" data-analysis-tab="prism">Perspective Prism</button>
+          <button type="button" class="analysis-tab-btn" role="tab" aria-selected="false" aria-controls="analysisPanelImpact" id="analysisTabImpact" data-analysis-tab="impact">Personal Impact</button>
+          <button type="button" class="analysis-tab-btn" role="tab" aria-selected="false" aria-controls="analysisPanelCopilot" id="analysisTabCopilot" data-analysis-tab="copilot">Copilot</button>
+        </div>
+
+        <!-- Tab 1: Claims & Credibility Scorecard -->
+        <div id="analysisPanelClaims" class="analysis-tab-panel active" role="tabpanel" aria-labelledby="analysisTabClaims">
+          <div class="scorecard-banner mb-6" id="articleScorecard">
+            <div class="flex items-center justify-between mb-3 layer-z-20">
+              <span class="badge badge-verified" id="scorecardStatusBadge">SOURCE CHECK</span>
+              <span class="font-mono text-xs text-muted flex items-center gap-1.5">
+                <span class="radar-sweep-icon radar-sweep-sm"></span>
+                <span id="scorecardSpectrum">Neutral Analytic</span>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-6 mb-4 layer-z-10 flex-wrap">
+              <div class="flex-1-min">
+                <h3 class="heading-sm mb-2">Credibility Scorecard</h3>
+                <p class="text-xs text-secondary mb-0 leading-relaxed">
+                  Signals derived from the named wire source, wording and cross-source overlap. This is not an independent audit.
+                </p>
+              </div>
+              <div class="truth-orb-3d layer-z-30 hide-mobile" title="3D Truth Corroboration Orbit">
+                <div class="truth-ring truth-ring-1"></div>
+                <div class="truth-ring truth-ring-2"></div>
+                <div class="truth-ring truth-ring-3"></div>
+                <div class="truth-orb-core">
+                  <div class="truth-orb-value" id="orbCredVal">—</div>
+                  <div class="truth-orb-label">SCORE</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="scorecard-grid layer-z-10">
+              <div class="scorecard-stat">
+                <div class="val" id="scorecardCredVal">—</div>
+                <div class="text-xs text-muted mt-1">Credibility Index</div>
+              </div>
+              <div class="scorecard-stat">
+                <div class="val text-danger" id="scorecardSensVal">—</div>
+                <div class="text-xs text-muted mt-1">Sensationalism Penalty</div>
+              </div>
+              <div class="scorecard-stat">
+                <div class="val text-secondary" id="scorecardSourcesCount">—</div>
+                <div class="text-xs text-muted mt-1">Sources Cited</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-6" id="claimsSection">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <h3 class="heading-sm flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                Deconstructed Factual Assertions
+              </h3>
+              <span class="text-xs text-muted">Click any claim to inspect evidence</span>
+            </div>
+            <div id="articleClaimsList"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Perspective Prism -->
+        <div id="analysisPanelPrism" class="analysis-tab-panel" role="tabpanel" aria-labelledby="analysisTabPrism">
+          <div class="card p-6 surface-card-1" id="perspectivePrismSection">
+            <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+              <h3 class="heading-sm flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+                The Perspective Prism
+              </h3>
+              <span class="badge badge-verified" id="prismConsensusBadge">Not assessed</span>
+            </div>
+            <p class="text-xs text-secondary mb-4">
+              Analytical lenses for reading this story (not a cross-bureau comparison):
+            </p>
+            <div class="perspective-card-grid" id="prismPerspectiveCards"></div>
+            <div class="omission-radar-alert" id="prismOmissionAlert">
+              <div class="flex items-center gap-2 text-xs font-bold text-warning uppercase mb-1">
+                <span>OMISSION RADAR</span>
+              </div>
+              <p class="text-xs text-secondary mb-0" id="prismOmissionText">
+                Primary wires prioritize speed and economic figures. Secondary and regional outlets provide depth on civic impact.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Personal Impact -->
+        <div id="analysisPanelImpact" class="analysis-tab-panel" role="tabpanel" aria-labelledby="analysisTabImpact">
+          <div class="card p-6 surface-card-accent">
+            <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-verified badge-compact">PERSONAL IMPACT SIMULATOR</span>
+                <span class="text-xs text-muted">What does this story mean for YOU?</span>
+              </div>
+              <span class="font-mono text-xs text-accent font-bold" id="impactRelevanceScore">92% Relevance</span>
+            </div>
+
+            <div class="impact-persona-pills">
+              <button type="button" class="impact-pill-btn active" data-persona="consumer">Consumer &amp; Household</button>
+              <button type="button" class="impact-pill-btn" data-persona="developer">Tech &amp; Developer</button>
+              <button type="button" class="impact-pill-btn" data-persona="investor">Investor &amp; Founder</button>
+              <button type="button" class="impact-pill-btn" data-persona="student">Student &amp; Researcher</button>
+            </div>
+
+            <div class="card p-4 surface-card-1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs text-muted uppercase font-bold" id="impactPersonaTitle">Consumer &amp; Household Impact</span>
+                <span class="badge badge-verified" id="impactLevelBadge">High Direct Impact</span>
+              </div>
+              <p class="text-xs text-primary mb-3 leading-relaxed" id="impactTakeawayText"></p>
+              <div class="text-xs text-secondary pt-2 border-top">
+                <strong>Recommended Action:</strong> <span id="impactActionText"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Copilot -->
+        <div id="analysisPanelCopilot" class="analysis-tab-panel" role="tabpanel" aria-labelledby="analysisTabCopilot">
+          <div class="card p-6 surface-card-1">
+            <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+              <div>
+                <span class="badge badge-verified badge-compact">SAMACHAR COPILOT</span>
+                <h3 class="heading-sm mt-2 mb-1">Interrogate this dispatch</h3>
+                <p class="text-xs text-secondary mb-0">Test counter-arguments, check primary source citations, or ask a follow-up question.</p>
+              </div>
+              <button type="button" id="analysisOpenCopilotBtn" class="btn btn-primary btn-sm btn-copilot-trigger">Open Socratic Copilot</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
     <!-- Related coverage from the same desk -->
-    <section class="card p-6 mb-8" id="relatedCoverageSection" style="display:none;">
+    <section class="card p-6 mb-8 is-hidden" id="relatedCoverageSection">
       <div class="flex items-center justify-between mb-4">
         <h3 class="heading-sm">Related coverage</h3>
         <a href="/latest.html" class="text-xs text-accent hover:underline">All feeds →</a>
@@ -570,14 +842,14 @@
 
   <!-- Inspect Evidence Modal -->
   <div id="evidenceModal" class="evidence-modal">
-    <div class="card p-6" style="max-width: 540px; width: 100%; background: var(--bg-surface-1); border-color: var(--border-light); box-shadow: var(--shadow-lg);">
+    <div class="card p-6 evidence-modal-card">
       <div class="flex items-center justify-between mb-4 pb-3 border-bottom">
         <span class="badge badge-verified" id="modalEvidenceBadge">EVIDENCE</span>
         <button id="closeModalBtn" class="btn btn-ghost btn-sm" aria-label="Close dialog">✕</button>
       </div>
       <h4 class="heading-sm mb-2" id="modalClaimTitle">Assertion Details</h4>
       <p class="text-xs text-secondary mb-4" id="modalEvidenceDesc">Excerpt returned with this claim.</p>
-      <div class="card p-3 mb-4" style="background:var(--bg-surface-2)">
+      <div class="card p-3 mb-4 surface-card-2">
         <span class="text-xs text-muted block mb-1">Source Attributions:</span>
         <span class="text-xs font-semibold text-accent" id="modalSources">Reuters · Associated Press · Bloomberg</span>
       </div>
@@ -592,11 +864,11 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="/home.html" class="logo mb-3" style="display:inline-flex;">
+          <a href="/home.html" class="logo mb-3 inline-flex">
             <span>SAMACHAR</span><span class="logo-dot"></span>
             <span class="logo-tag">TRUTH FIRST</span>
           </a>
-          <p class="text-xs text-muted" style="max-width:320px;line-height:1.7;">
+          <p class="text-xs text-muted article-footer-desc">
             Samachar groups reporting from named wire services so the same story can be read across sources — with the original link on every page.
           </p>
         </div>
@@ -650,10 +922,10 @@
     <div class="copilot-header">
       <div>
         <div class="flex items-center gap-2">
-          <span class="badge badge-verified" style="font-size:10px;padding:2px 8px;">SAMACHAR COPILOT</span>
+          <span class="badge badge-verified badge-compact">SAMACHAR COPILOT</span>
           <span class="text-xs text-muted font-mono">Socratic Ground Truth</span>
         </div>
-        <h4 class="heading-sm mt-1" style="font-size:15px;margin-bottom:0;">Ask the Article</h4>
+        <h4 class="heading-sm mt-1 copilot-heading">Ask the Article</h4>
       </div>
       <button id="closeCopilotBtn" class="btn btn-ghost btn-sm" aria-label="Close Copilot">✕</button>
     </div>
@@ -676,24 +948,26 @@
     <!-- Input Bar -->
     <form id="copilotForm" class="copilot-input-bar">
       <input type="text" id="copilotInput" class="copilot-input" placeholder="Ask anything about this article..." autocomplete="off" />
-      <button type="submit" class="btn btn-primary btn-sm flex items-center justify-center" style="padding:0 14px;background:var(--accent);color:var(--on-accent, #050505);" title="Send" aria-label="Send message to Copilot">
+      <button type="submit" class="btn btn-primary btn-sm flex items-center justify-center copilot-send-btn" title="Send" aria-label="Send message to Copilot">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       </button>
     </form>
   </aside>
-  <!-- Mobile Sticky Article Action Bar (TasteSkill Standard) -->
+  <!-- Mobile Floating Copilot FAB (#14) -->
+  <button type="button" id="mobileCopilotBtn" class="article-copilot-fab hide-desktop" title="Ask Copilot" aria-label="Ask Socratic Copilot">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Copilot</span>
+  </button>
+
+  <!-- Mobile Sticky Article Action Bar (Listen / Save / Share) -->
   <div class="mobile-article-bar hide-desktop" id="mobileArticleBar">
-    <button type="button" id="mobileCopilotBtn" class="mobile-article-btn" style="color:var(--accent);font-weight:700;" title="Ask Copilot" aria-label="Ask Copilot">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <span>Copilot</span>
+    <button type="button" id="mobileAudioBtn" class="mobile-article-btn" title="Listen to Story" aria-label="Listen to story">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      <span>Listen</span>
     </button>
     <button type="button" id="mobileBookmarkBtn" class="mobile-article-btn" title="Save Bookmark" aria-label="Save bookmark">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
       <span>Save</span>
-    </button>
-    <button type="button" id="mobileAudioBtn" class="mobile-article-btn" title="Listen to Story" aria-label="Listen to story">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-      <span>Listen</span>
     </button>
     <button type="button" id="mobileShareBtn" class="mobile-article-btn" title="Share Story" aria-label="Share story">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -769,8 +1043,31 @@
     }
 
     document.getElementById('openCopilotBtn')?.addEventListener('click', () => openCopilotDrawer());
+    document.getElementById('analysisOpenCopilotBtn')?.addEventListener('click', () => openCopilotDrawer());
     document.getElementById('closeCopilotBtn')?.addEventListener('click', closeCopilotDrawer);
     copilotBackdrop?.addEventListener('click', closeCopilotDrawer);
+
+    // Tabbed Analysis Disclosure (#7)
+    const analysisTabBtns = document.querySelectorAll('.analysis-tab-btn');
+    const analysisPanels = {
+      claims: document.getElementById('analysisPanelClaims'),
+      prism: document.getElementById('analysisPanelPrism'),
+      impact: document.getElementById('analysisPanelImpact'),
+      copilot: document.getElementById('analysisPanelCopilot')
+    };
+    analysisTabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-analysis-tab');
+        analysisTabBtns.forEach(b => {
+          const isMatch = b === btn;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-selected', String(isMatch));
+        });
+        Object.entries(analysisPanels).forEach(([key, panel]) => {
+          if (panel) panel.classList.toggle('active', key === target);
+        });
+      });
+    });
 
     // Mobile Bottom Action Bar Handlers
     document.getElementById('mobileCopilotBtn')?.addEventListener('click', () => openCopilotDrawer());
@@ -825,10 +1122,10 @@
         const res = await askArticleQuestion(currentArticleData.id, questionText, selectedContext, currentArticleData);
         aiBubble.innerHTML = `
           <div class="flex items-center gap-2 mb-2 pb-1 border-bottom">
-            <span class="badge badge-verified" style="font-size:9.5px;padding:2px 6px;">${sanitize(res.evidence_tag || 'Ground Truth')}</span>
+            <span class="badge badge-verified badge-compact">${sanitize(res.evidence_tag || 'Ground Truth')}</span>
             <span class="text-xs text-muted font-mono">${res.confidence_score ? res.confidence_score + '% Confidence' : 'Confidence unavailable'}</span>
           </div>
-          <div style="white-space:pre-line;">${sanitize(res.answer)}</div>
+          <div class="pre-line">${sanitize(res.answer)}</div>
           ${res.highlighted_claim ? `<div class="mt-2 pt-2 border-top text-xs text-secondary font-italic">Citation: «${sanitize(res.highlighted_claim)}»</div>` : ''}
         `;
       } catch (e) {
@@ -905,7 +1202,7 @@
               <div class="radar-bullet-card">
                 <div class="radar-num-badge">${idx + 1}</div>
                 <div>
-                  <p class="text-sm font-semibold mb-0" style="line-height:1.5;">${sanitize(t)}</p>
+                  <p class="text-sm font-semibold mb-0 leading-relaxed">${sanitize(t)}</p>
                 </div>
               </div>
             `).join('');
@@ -953,10 +1250,10 @@
         if (container && prism.perspectives && prism.perspectives.length) {
           container.innerHTML = prism.perspectives.map(p => `
             <div class="perspective-col">
-              <span class="badge badge-corroborated" style="font-size:9.5px;padding:2px 6px;margin-bottom:8px;">${sanitize(p.angle)}</span>
-              <h5 class="text-xs font-bold mb-1" style="color:var(--text-primary);">${sanitize(p.cluster)}</h5>
-              <p class="text-xs text-secondary mb-2" style="line-height:1.5;"><strong>Emphasis:</strong> ${sanitize(p.emphasis)}</p>
-              <p class="text-xs text-muted mb-0" style="line-height:1.5;"><strong>Trade-off:</strong> ${sanitize(p.omitted_nuance)}</p>
+              <span class="badge badge-corroborated badge-compact mb-2">${sanitize(p.angle)}</span>
+              <h5 class="text-xs font-bold mb-1 text-primary">${sanitize(p.cluster)}</h5>
+              <p class="text-xs text-secondary mb-2 leading-relaxed"><strong>Emphasis:</strong> ${sanitize(p.emphasis)}</p>
+              <p class="text-xs text-muted mb-0 leading-relaxed"><strong>Trade-off:</strong> ${sanitize(p.omitted_nuance)}</p>
             </div>
           `).join('');
         } else if (container) {
@@ -1115,14 +1412,17 @@
         const finalItems = (items.length ? items : scored.slice(0, 3)).map(item => item.article);
         if (!finalItems.length) return;
 
-        list.innerHTML = finalItems.map(a => `
+        list.innerHTML = finalItems.map(a => {
+          const relSource = a.source?.name || a.source_name || 'News Wire';
+          return `
           <a class="related-coverage-item" href="/article/${Number(a.id) || 0}">
             <span class="badge ${getTruthBadge(a).badgeClass}">${getTruthBadge(a).badgeLabel}</span>
             <span class="related-coverage-title">${sanitize(a.title)}</span>
-            <span class="text-xs text-muted">${timeAgo(a.published_at)}</span>
+            <span class="text-xs text-muted related-coverage-meta">${sanitize(relSource)} · ${timeAgo(a.published_at)}</span>
           </a>
-        `).join('');
-        section.style.display = 'block';
+        `;
+        }).join('');
+        section.classList.remove('is-hidden');
       } catch (_) {
         // Related coverage is optional; a failed request leaves the section hidden.
       }
@@ -1132,17 +1432,20 @@
       const skeleton = document.getElementById('articleSkeleton');
       const content = document.getElementById('articleContent');
       const errContainer = document.getElementById('articleError');
-      if (skeleton) skeleton.style.display = 'none';
-      if (content) content.style.display = 'none';
+      if (skeleton) {
+        skeleton.setAttribute('aria-busy', 'false');
+        skeleton.classList.add('is-hidden');
+      }
+      if (content) content.classList.add('is-hidden');
       document.title = 'Article Unavailable — Samachar';
       if (!errContainer) return;
 
-      errContainer.style.display = 'block';
+      errContainer.classList.remove('is-hidden');
       errContainer.innerHTML = `
-        <div class="card feed-state">
+        <div class="card feed-state empty-state-card">
           <h2 class="heading-sm mb-2">This article could not load</h2>
           <p class="text-sm text-secondary mb-4">${sanitize(message || 'The article may have been removed or the news service did not respond.')}</p>
-          <div class="flex items-center justify-center gap-3" style="flex-wrap: wrap;">
+          <div class="flex items-center justify-center gap-3 flex-wrap">
             <button type="button" class="btn btn-secondary btn-sm feed-retry" id="articleRetryBtn">Retry</button>
             <a href="/home.html" class="btn btn-ghost btn-sm">Back to Newsroom</a>
           </div>
@@ -1155,20 +1458,29 @@
       const skeleton = document.getElementById('articleSkeleton');
       const content = document.getElementById('articleContent');
       const errContainer = document.getElementById('articleError');
-      if (skeleton) skeleton.style.display = 'block';
-      if (content) content.style.display = 'none';
-      if (errContainer) errContainer.style.display = 'none';
+      if (skeleton) {
+        skeleton.setAttribute('aria-busy', 'true');
+        skeleton.classList.remove('is-hidden');
+      }
+      if (content) content.classList.add('is-hidden');
+      if (errContainer) {
+        errContainer.classList.add('is-hidden');
+        errContainer.innerHTML = '';
+      }
 
       try {
         const article = await getArticleById(id);
-        if (!article) {
+        if (!article || !article.title) {
           renderArticleError('This dispatch could not be found or is temporarily unavailable.', () => loadArticle(id));
           return;
         }
 
         currentArticleData = article;
-        if (skeleton) skeleton.style.display = 'none';
-        if (content) content.style.display = 'block';
+        if (skeleton) {
+          skeleton.setAttribute('aria-busy', 'false');
+          skeleton.classList.add('is-hidden');
+        }
+        if (content) content.classList.remove('is-hidden');
 
         document.title = `${article.title} — Samachar`;
 
@@ -1278,31 +1590,31 @@
         const readTimeSep = document.getElementById('articleReadTimeSep');
         if (readTimeEl) {
           readTimeEl.textContent = `~${readMins} min read`;
-          readTimeEl.style.display = 'inline';
+          readTimeEl.classList.remove('is-hidden');
         }
-        if (readTimeSep) readTimeSep.style.display = 'inline';
+        if (readTimeSep) readTimeSep.classList.remove('is-hidden');
 
         const isWireSummary = rawBody.length < 800;
         const summaryLabelEl = document.getElementById('articleSummaryLabel');
         if (summaryLabelEl) {
-          summaryLabelEl.textContent = isWireSummary ? 'WIRE SUMMARY' : 'EXECUTIVE INTELLIGENCE SUMMARY';
+          summaryLabelEl.textContent = isWireSummary ? 'Wire summary' : 'EXECUTIVE INTELLIGENCE SUMMARY';
         }
         const wireBanner = document.getElementById('wireSummaryBanner');
         const wireCta = document.getElementById('wireSummaryCta');
         if (wireBanner) {
           if (isWireSummary) {
-            wireBanner.style.display = 'flex';
+            wireBanner.classList.remove('is-hidden');
             if (wireCta) {
               if (sourceUrl) {
                 wireCta.href = sourceUrl;
                 wireCta.textContent = `Read the full report at ${sourceName} ↗`;
-                wireCta.style.display = 'inline-flex';
+                wireCta.classList.remove('is-hidden');
               } else {
-                wireCta.style.display = 'none';
+                wireCta.classList.add('is-hidden');
               }
             }
           } else {
-            wireBanner.style.display = 'none';
+            wireBanner.classList.add('is-hidden');
           }
         }
 
@@ -1321,7 +1633,7 @@
         const claimsList = document.getElementById('articleClaimsList');
         if (article.key_claims && article.key_claims.length) {
           claimsList.innerHTML = article.key_claims.map((c, idx) => `
-            <div class="claim-card claim-card-inspectable" data-claim-idx="${idx}" style="cursor:pointer;">
+            <div class="claim-card claim-card-inspectable" data-claim-idx="${idx}">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-accent">${sanitize(c.status || 'Claim')}</span>
                 <span class="text-xs text-muted">View evidence</span>
@@ -1412,7 +1724,7 @@
           playBtn.classList.remove('btn-secondary');
           playBtn.classList.add('btn-primary');
           const visualizer = document.getElementById('audioVisualizerBars');
-          if (visualizer) visualizer.style.display = 'none';
+          if (visualizer) visualizer.classList.add('is-hidden');
         } else {
           const textToRead = `${currentArticleData.title}. Summary: ${currentArticleData.summary || ''}`;
           currentSpeech = new SpeechSynthesisUtterance(textToRead);
@@ -1421,7 +1733,7 @@
             isPlayingAudio = false;
             playText.textContent = 'Listen to Story';
             const visualizer = document.getElementById('audioVisualizerBars');
-            if (visualizer) visualizer.style.display = 'none';
+            if (visualizer) visualizer.classList.add('is-hidden');
           };
           window.speechSynthesis.speak(currentSpeech);
           isPlayingAudio = true;
@@ -1429,7 +1741,7 @@
           playBtn.classList.remove('btn-primary');
           playBtn.classList.add('btn-secondary');
           const visualizer = document.getElementById('audioVisualizerBars');
-          if (visualizer) visualizer.style.display = 'inline-flex';
+          if (visualizer) visualizer.classList.remove('is-hidden');
         }
       });
 

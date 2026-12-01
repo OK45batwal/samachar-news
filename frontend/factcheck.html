@@ -36,7 +36,7 @@
   }
   </script>
   <script>
-    const savedTheme = localStorage.getItem('samachar_theme') || 'dark';
+    const savedTheme = localStorage.getItem('samachar_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
   <link rel="stylesheet" href="/assets/css/paper.css?v=14.0" />

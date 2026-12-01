@@ -26,7 +26,7 @@
   <!-- EmailJS Browser SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
-    const savedTheme = localStorage.getItem('samachar_theme') || 'dark';
+    const savedTheme = localStorage.getItem('samachar_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
   <style>
