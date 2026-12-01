@@ -14,7 +14,6 @@
   </script>
   <title>All News & Categorized Feeds — Samachar</title>
   <meta name="description" content="Browse categorized news feeds with truth scorecards and live verification." />
-  <meta name="theme-color" content="#08090C" />
   <meta name="google-site-verification" content="y1yKC726BkRyIqH8XwTVOD4KXPL0Yxa5A4QhDcxMl4k" />
   <meta name="google-site-verification" content="google37ad5f54b5d08314" />
   <link rel="canonical" href="https://samachar-news.antideploy.app/latest.html" />
@@ -49,10 +48,54 @@
   }
   </script>
   <script>
-    const savedTheme = localStorage.getItem('samachar_theme') || 'dark';
+    const savedTheme = localStorage.getItem('samachar_theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
   <link rel="stylesheet" href="/assets/css/paper.css?v=14.0" />
+  <style>
+    .date-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 10px;
+      border-bottom: var(--rule);
+      margin-top: 8px;
+    }
+    .date-group-header:first-child {
+      padding-top: 8px;
+      margin-top: 0;
+    }
+    .date-group-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .date-group-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .sk-h-13 { height: 13px; }
+    .sk-h-15 { height: 15px; }
+    .sk-h-26 { height: 26px; }
+    .sk-mb-6 { margin-bottom: 6px; }
+    .sk-mb-10 { margin-bottom: 10px; }
+    .sk-mb-12 { margin-bottom: 12px; }
+    .sk-mb-16 { margin-bottom: 16px; }
+    .sk-w-130 { width: 130px; }
+    .sk-w-190 { width: 190px; }
+    .sk-w-70 { width: 70%; }
+    .sk-w-79 { width: 79%; }
+    .sk-w-82 { width: 82%; }
+    .sk-w-84 { width: 84%; }
+    .sk-w-86 { width: 86%; }
+    .sk-w-88 { width: 88%; }
+    .sk-w-90 { width: 90%; }
+    .sk-w-95 { width: 95%; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -225,6 +268,7 @@
     let currentCategory = '';
     let isVerifiedOnly = false;
     let searchQuery = '';
+    let lastDateGroupLabel = '';
 
     const CHANNEL_METADATA = {
       'world': { title: 'World Geopolitics & International Affairs', desc: 'Diplomatic developments, global treaties and international reporting from named wires.', badge: 'WORLD CHANNEL' },
@@ -275,10 +319,58 @@
       });
     }
 
+    function renderStoryRowSkeletons(count = 6) {
+      const widthClasses = ['sk-w-88', 'sk-w-82', 'sk-w-90', 'sk-w-79', 'sk-w-86', 'sk-w-84'];
+      return Array.from({ length: count }, (_, idx) => `
+        <div class="story-row story-row-skeleton">
+          <div class="story-row-main">
+            <div class="skeleton skeleton-line sk-w-190 sk-h-13 sk-mb-12"></div>
+            <div class="skeleton skeleton-line ${widthClasses[idx % widthClasses.length]} sk-h-26 sk-mb-10"></div>
+            <div class="skeleton skeleton-line sk-w-95 sk-h-15 sk-mb-6"></div>
+            <div class="skeleton skeleton-line sk-w-70 sk-h-15 sk-mb-16"></div>
+            <div class="skeleton skeleton-line sk-w-130 sk-h-13"></div>
+          </div>
+          <div class="story-row-thumb skeleton"></div>
+        </div>
+      `).join('');
+    }
+
+    function getDateGroupLabel(dateStr) {
+      if (!dateStr) return 'Earlier This Week';
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return 'Earlier This Week';
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfArticle = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const diffDays = Math.round((startOfToday - startOfArticle) / 86400000);
+      if (diffDays <= 0) return 'Today';
+      if (diffDays === 1) return 'Yesterday';
+      if (diffDays < 7) return 'Earlier This Week';
+      return 'Earlier';
+    }
+
+    function renderGroupedArticles(articles, resetGroup = false) {
+      if (resetGroup) lastDateGroupLabel = '';
+      let html = '';
+      articles.forEach((article, idx) => {
+        const label = getDateGroupLabel(article.published_at);
+        if (label !== lastDateGroupLabel) {
+          lastDateGroupLabel = label;
+          html += `
+            <div class="date-group-header" role="heading" aria-level="2">
+              <span class="date-group-title">${label}</span>
+            </div>
+          `;
+        }
+        html += renderNewsCard(article, resetGroup ? idx : undefined);
+      });
+      return html;
+    }
+
     async function fetchStories(append = false) {
       const grid = document.getElementById('latestNewsGrid');
       if (!append) {
-        grid.innerHTML = Array(6).fill('<div class="skeleton card" style="height:320px"></div>').join('');
+        grid.innerHTML = renderStoryRowSkeletons(6);
       }
 
       try {
@@ -291,11 +383,10 @@
         });
 
         if (res.articles && res.articles.length) {
-          const cardsHtml = res.articles.map(renderNewsCard).join('');
           if (append) {
-            grid.insertAdjacentHTML('beforeend', cardsHtml);
+            grid.insertAdjacentHTML('beforeend', renderGroupedArticles(res.articles, false));
           } else {
-            grid.innerHTML = cardsHtml;
+            grid.innerHTML = renderGroupedArticles(res.articles, true);
             setLatestStoryTracker(res.articles);
           }
           document.getElementById('loadMoreBtn').style.display = res.articles.length < 12 ? 'none' : 'inline-flex';
