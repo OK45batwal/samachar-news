@@ -268,11 +268,27 @@ Per-article pages are served at `/article/{id}` with server-rendered title, desc
 # Rotate a password and invalidate existing sessions
 python -m scripts.rotate_admin --email admin@samachar.news --password 'new-secret'
 
-# Consistent backup (SQLite online backup or pg_dump)
+# Consistent backup (SQLite online backup, or Postgres pg_dump / asyncpg fallback)
 python -m scripts.backup_db
 ```
 
 For Postgres, keep the host's automated backups enabled as the primary recovery path and store `python -m scripts.backup_db` output off-host.
+
+### Operations, Cron & Observability
+
+- **Scheduled DB Backup (`.github/workflows/db_backup.yml`)**:
+  - Runs daily at `02:00 UTC` (`0 2 * * *`) and supports manual runs via `workflow_dispatch`.
+  - Requires the `DATABASE_URL` GitHub Actions repository secret.
+  - Runs `python -m scripts.backup_db` (SQLite online backup, or Postgres `pg_dump` using `PG*` environment variables with an `asyncpg` pure-Python fallback) and uploads `backups/` as a workflow artifact with **7-day retention**.
+- **Antideploy Ingestion Cron (`POST /api/admin/trigger-ingestion`)**:
+  - Set `CRON_SECRET` in Antideploy environment variables and schedule a Cron job targeting `POST https://samachar-news.antideploy.app/api/admin/trigger-ingestion`.
+  - Authenticate requests using either `X-Cron-Secret: <CRON_SECRET>` or `Authorization: Bearer <CRON_SECRET>` (verified via constant-time `hmac.compare_digest` in `backend/routes/admin_routes.py`; admin bearer JWTs are also accepted):
+    ```bash
+    curl -X POST https://samachar-news.antideploy.app/api/admin/trigger-ingestion \
+      -H "X-Cron-Secret: $CRON_SECRET"
+    ```
+- **Sentry Monitoring (`SENTRY_DSN`)**:
+  - Set `SENTRY_DSN` in `.env` or Antideploy environment variables to enable error tracking and tracing (`sentry_sdk.init(dsn=settings.SENTRY_DSN, traces_sample_rate=0.1)` in `backend/app.py`, powered by `sentry-sdk[fastapi]`). Leave `SENTRY_DSN` empty to disable.
 
 ---
 
