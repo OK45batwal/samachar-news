@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     searchOverlay.className = 'search-overlay';
     searchOverlay.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:3000;display:none;align-items:flex-start;justify-content:center;padding-top:10vh;";
     searchOverlay.innerHTML = `
-      <div class="search-modal" style="width:100%;max-width:640px;background:var(--bg-surface-1);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-xl), 0 0 0 1px var(--accent-dim);overflow:hidden;margin:0 16px;display:flex;flex-direction:column;box-sizing:border-box;">
+      <div id="globalSearchModal" class="search-modal" role="dialog" aria-modal="true" aria-label="Search News" style="width:100%;max-width:640px;background:var(--bg-surface-1);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-xl), 0 0 0 1px var(--accent-dim);overflow:hidden;margin:0 16px;display:flex;flex-direction:column;box-sizing:border-box;">
         
         <div style="padding:14px 18px;background:var(--bg-surface-2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -258,23 +258,88 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(', ');
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => {
+      if (el.disabled || el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true') {
+        return false;
+      }
+      const style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden';
+    });
+  }
+
+  function createFocusTrap(container, onEscape) {
+    const handleKeydown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (typeof onEscape === 'function') onEscape();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+
+      const focusables = getFocusableElements(container);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey) {
+        if (active === first || !container.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !container.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    return {
+      activate() {
+        document.addEventListener('keydown', handleKeydown, true);
+      },
+      deactivate() {
+        document.removeEventListener('keydown', handleKeydown, true);
+      }
+    };
+  }
+
   const searchToggle = document.getElementById('searchToggle');
+  const globalSearchModal = document.getElementById('globalSearchModal');
   const globalSearchInput = document.getElementById('globalSearch');
   const globalSearchResults = document.getElementById('globalSearchResults');
   const searchDefaultTrending = document.getElementById('searchDefaultTrending');
+  let searchOpenerEl = null;
 
-  function openSearch() {
+  const searchFocusTrap = createFocusTrap(globalSearchModal || searchOverlay, () => closeSearch());
+
+  function openSearch(opener) {
     if (searchOverlay) {
+      searchOpenerEl = opener || document.activeElement;
       searchOverlay.style.display = 'flex';
       document.body.style.overflow = 'hidden';
-      setTimeout(() => {
-        globalSearchInput?.focus();
-      }, 50);
+      searchFocusTrap.activate();
+      globalSearchInput?.focus();
     }
   }
 
   function closeSearch() {
-    if (searchOverlay) {
+    if (searchOverlay && searchOverlay.style.display !== 'none') {
+      searchFocusTrap.deactivate();
       searchOverlay.style.display = 'none';
       document.body.style.overflow = '';
       if (globalSearchInput) globalSearchInput.value = '';
@@ -283,6 +348,10 @@ document.addEventListener('DOMContentLoaded', () => {
         globalSearchResults.style.display = 'none';
       }
       if (searchDefaultTrending) searchDefaultTrending.style.display = 'block';
+      if (searchOpenerEl && typeof searchOpenerEl.focus === 'function' && document.contains(searchOpenerEl)) {
+        searchOpenerEl.focus();
+      }
+      searchOpenerEl = null;
     }
   }
 
@@ -295,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isHeaderSearchVisible()) {
       headerSearchInput.focus();
     } else {
-      openSearch();
+      openSearch(e.currentTarget);
     }
   });
 
@@ -306,13 +375,10 @@ document.addEventListener('DOMContentLoaded', () => {
         headerSearchInput.focus();
         headerSearchInput.select();
       } else {
-        openSearch();
+        openSearch(document.activeElement);
       }
     }
     if (e.key === 'Escape') {
-      if (searchOverlay && searchOverlay.style.display === 'flex') {
-        closeSearch();
-      }
       if (headerSearchDropdown) {
         headerSearchDropdown.style.display = 'none';
       }
@@ -404,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 6. Universal Mobile Sidebar Drawer (Ensures hamburger menu functions across all newsroom pages)
   (function initUniversalSidebar() {
     if (document.body.classList.contains('page-landing')) return;
-    let sidebar = document.getElementById('sidebar');
+    let sidebar = document.getElementById('mobileSidebar') || document.getElementById('sidebar');
     let sidebarOverlay = document.getElementById('sidebarOverlay');
 
     if (!sidebar) {
@@ -414,8 +480,11 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(sidebarOverlay);
 
       sidebar = document.createElement('aside');
-      sidebar.id = 'sidebar';
+      sidebar.id = 'mobileSidebar';
       sidebar.className = 'sidebar';
+      sidebar.setAttribute('role', 'dialog');
+      sidebar.setAttribute('aria-modal', 'true');
+      sidebar.setAttribute('aria-label', 'Navigation Menu');
 
       const rawPath = window.location.pathname.split('/').pop();
       const curPage = rawPath === '' ? 'index.html' : rawPath;
@@ -523,33 +592,41 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(sidebar);
     }
 
+    let sidebarOpenerEl = null;
+    const sidebarFocusTrap = createFocusTrap(sidebar, () => closeSidebar(true));
+
     const openSidebar = (e) => {
       if (e) e.preventDefault();
+      sidebarOpenerEl = (e && e.currentTarget) || document.activeElement;
       sidebar.classList.add('active');
       sidebarOverlay.classList.add('active');
       document.body.style.overflow = 'hidden';
+      sidebarFocusTrap.activate();
+      const closeBtn = document.getElementById('closeSidebarBtn');
+      const firstFocusable = closeBtn || getFocusableElements(sidebar)[0];
+      firstFocusable?.focus();
     };
 
-    const closeSidebar = () => {
+    const closeSidebar = (restoreFocus = true) => {
+      if (!sidebar.classList.contains('active')) return;
+      sidebarFocusTrap.deactivate();
       sidebar.classList.remove('active');
       sidebarOverlay.classList.remove('active');
       document.body.style.overflow = '';
+      if (restoreFocus && sidebarOpenerEl && typeof sidebarOpenerEl.focus === 'function' && document.contains(sidebarOpenerEl)) {
+        sidebarOpenerEl.focus();
+      }
+      sidebarOpenerEl = null;
     };
 
     document.querySelectorAll('#sidebarToggle').forEach(btn => {
       btn.addEventListener('click', openSidebar);
     });
 
-    sidebarOverlay?.addEventListener('click', closeSidebar);
-    document.getElementById('closeSidebarBtn')?.addEventListener('click', closeSidebar);
+    sidebarOverlay?.addEventListener('click', () => closeSidebar(true));
+    document.getElementById('closeSidebarBtn')?.addEventListener('click', () => closeSidebar(true));
     sidebar.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', closeSidebar);
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sidebar.classList.contains('active')) {
-        closeSidebar();
-      }
+      a.addEventListener('click', () => closeSidebar(false));
     });
   })();
 
@@ -595,7 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <path d="m21 21-4.35-4.35"/>
       </svg>
     `;
-    mobSearch.addEventListener('click', openSearch);
+    mobSearch.addEventListener('click', (e) => openSearch(e.currentTarget));
     headerActions.insertBefore(mobSearch, headerActions.firstChild);
   }
 

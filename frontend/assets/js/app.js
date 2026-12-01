@@ -192,7 +192,8 @@ function getTruthBadge(article) {
 }
 
 // News Card Builder with precise alignment
-function renderNewsCard(article) {
+function renderNewsCard(article, indexOrOptions) {
+  const isLead = indexOrOptions === 0 || indexOrOptions === true || Boolean(indexOrOptions && indexOrOptions.isLead);
   const safeId = Number.isFinite(Number(article.id)) ? Number(article.id) : 0;
   const safeTitle = sanitize(article.title);
   const safeSummary = sanitize(article.summary || '');
@@ -212,6 +213,10 @@ function renderNewsCard(article) {
 
   const isRecent = timeStr.includes('m ago') || timeStr === 'Just now';
   const liveIndicatorHtml = isRecent ? '<span class="badge badge-verified">LIVE</span>' : '';
+
+  const imgAttrs = isLead
+    ? 'width="1200" height="675" fetchpriority="high" decoding="async"'
+    : 'loading="lazy" decoding="async"';
 
   return `
     <article class="story-row" id="article-${safeId}">
@@ -239,7 +244,7 @@ function renderNewsCard(article) {
         </div>
       </div>
       <a href="/article/${safeId}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
-        <img src="${imgUrl}" alt="${safeTitle}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackImg}'" />
+        <img src="${imgUrl}" alt="${safeTitle}" ${imgAttrs} referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackImg}'" />
       </a>
     </article>
   `;

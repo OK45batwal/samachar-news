@@ -20,8 +20,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
   <link rel="stylesheet" href="/assets/css/variables.css?v=12.0" />
-  <link rel="stylesheet" href="/assets/css/style.css?v=12.0" />
-  <link rel="stylesheet" href="/assets/css/layout.css?v=12.0" />
   <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/icons/favicon.svg" />
   <script type="application/ld+json">
@@ -288,7 +286,7 @@
                 </div>
               </div>
               <a href="/article/${leadId}" class="story-row-thumb" tabindex="-1" aria-hidden="true">
-                <img src="${leadImg}" alt="${sanitize(lead.title)}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${leadFallbackImg}'" />
+                <img src="${leadImg}" alt="${sanitize(lead.title)}" width="1200" height="675" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${leadFallbackImg}'" />
               </a>
             </article>
           `;
