@@ -9,7 +9,14 @@
   overflow-x: hidden;
 }
 
-.page-landing :focus-visible {
+.page-landing :focus-visible,
+.page-landing button:focus-visible,
+.page-landing a:focus-visible,
+.page-landing input:focus-visible,
+.page-landing select:focus-visible,
+.page-landing textarea:focus-visible,
+.page-landing summary:focus-visible,
+.page-landing [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -779,5 +786,36 @@
 
   .landing-stats-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Reduced Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .page-landing {
+    scroll-behavior: auto !important;
+  }
+
+  .page-landing *,
+  .page-landing *::before,
+  .page-landing *::after {
+    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .landing-hero,
+  .landing-hero-inner,
+  .landing-nav-link::after,
+  .landing-btn-primary,
+  .landing-btn-secondary,
+  .skeleton,
+  .skeleton-line {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
   }
 }

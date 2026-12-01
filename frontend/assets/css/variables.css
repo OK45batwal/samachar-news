@@ -8,6 +8,13 @@
   --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  /* 5-Step Editorial Type Scale (14px / 0.875rem minimum for metadata) */
+  --text-xs: 0.875rem;    /* 14px */
+  --text-sm: 0.9375rem;   /* 15px */
+  --text-base: 1.0625rem; /* 17px */
+  --text-lg: 1.25rem;     /* 20px */
+  --text-xl: 1.625rem;    /* 26px */
+
   /* Universal Truth & Alert Accents */
   --accent: #9AD6B2;
   --accent-hover: #B6E5C8;
@@ -96,6 +103,8 @@
   --bg-elevated: #141414;
   --bg-glass: rgba(5, 5, 5, 0.92);
   --bg-glass-heavy: rgba(5, 5, 5, 0.98);
+  --bg-scrim: rgba(5, 5, 5, 0.72);
+  --surface-subtle: rgba(242, 239, 231, 0.04);
 
   --text-primary: #F2EFE7;
   --text-secondary: #A6A39B;
@@ -122,6 +131,8 @@
   --bg-elevated: #FAF8F2;
   --bg-glass: rgba(242, 239, 231, 0.94);
   --bg-glass-heavy: rgba(242, 239, 231, 0.98);
+  --bg-scrim: rgba(21, 21, 20, 0.45);
+  --surface-subtle: rgba(21, 21, 20, 0.04);
 
   --text-primary: #151514;
   --text-secondary: #4D4A43;
