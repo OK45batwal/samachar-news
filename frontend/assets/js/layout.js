@@ -57,14 +57,14 @@ document.addEventListener('DOMContentLoaded', () => {
           <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
         </svg>
       `;
-      themeToggleBtn.setAttribute('title', 'Switch to Editorial Light');
+      themeToggleBtn.setAttribute('title', 'Switch to light theme');
     } else {
       themeToggleBtn.innerHTML = `
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
       `;
-      themeToggleBtn.setAttribute('title', 'Switch to Obsidian Dark');
+      themeToggleBtn.setAttribute('title', 'Switch to dark theme');
     }
   };
 
@@ -142,22 +142,22 @@ document.addEventListener('DOMContentLoaded', () => {
         <div id="globalSearchResults" style="display:none;max-height:360px;overflow-y:auto;border-top:1px solid var(--border);"></div>
         
         <div id="searchDefaultTrending" style="padding:18px 20px;">
-          <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px;">Popular Trending Topics:</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px;">Suggested Topics</div>
           <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
-            <a href="/latest.html?q=AI" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#ArtificialIntelligence</a>
-            <a href="/latest.html?q=technology" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Technology</a>
-            <a href="/latest.html?q=business" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Business</a>
-            <a href="/latest.html?q=science" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#Science</a>
-            <a href="/latest.html?q=india" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">#India</a>
+            <a href="/latest.html?q=AI" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">Artificial Intelligence</a>
+            <a href="/latest.html?q=technology" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">Technology</a>
+            <a href="/latest.html?q=business" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">Business</a>
+            <a href="/latest.html?q=science" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">Science</a>
+            <a href="/latest.html?q=india" class="search-tag-pill" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">India</a>
           </div>
         </div>
 
         <div style="padding:10px 18px;background:var(--bg-surface-2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-muted);">
           <div style="display:flex;align-items:center;gap:12px;">
-            <span><kbd style="padding:2px 5px;background:var(--bg-surface-3);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">↵</kbd> View All</span>
+            <span><kbd style="padding:2px 5px;background:var(--bg-surface-3);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">Enter</kbd> View All</span>
             <span><kbd style="padding:2px 5px;background:var(--bg-surface-3);border:1px solid var(--border);border-radius:4px;color:var(--text-primary);">ESC</kbd> Close</span>
           </div>
-          <span style="color:var(--accent);font-weight:600;">Samachar Spotlight 2.0</span>
+          <span style="color:var(--accent);font-weight:600;">Samachar Archive Search</span>
         </div>
 
       </div>
@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       headerDebounce = setTimeout(async () => {
         headerSearchDropdown.style.display = 'block';
-        headerSearchDropdown.innerHTML = '<div style="padding:14px;text-align:center;font-size:12px;color:var(--text-muted);">Searching verified wire network...</div>';
+        headerSearchDropdown.innerHTML = '<div style="padding:14px;text-align:center;font-size:12px;color:var(--text-muted);">Searching wire archive...</div>';
 
         try {
           const res = await getArticles({ q, limit: 5 });
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!items.length) {
             headerSearchDropdown.innerHTML = `
               <div style="padding:16px;text-align:center;">
-                <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">No matching articles found for "${sanitize(q)}"</div>
+                <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">No matching stories found for "${sanitize(q)}"</div>
                 <a href="/latest.html?q=${encodeURIComponent(q)}" style="font-size:11.5px;color:var(--accent);font-weight:700;text-decoration:none;">Search entire archive &rarr;</a>
               </div>
             `;
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           `;
         } catch (err) {
-          headerSearchDropdown.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:var(--danger);">Error searching database.</div>';
+          headerSearchDropdown.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:var(--danger);">Search is currently unavailable.</div>';
         }
       }, 180);
     });
@@ -430,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
       searchTimeout = setTimeout(async () => {
         if (globalSearchResults) {
           globalSearchResults.style.display = 'block';
-          globalSearchResults.innerHTML = '<div style="padding:16px;text-align:center;color:#94A3B8;font-size:13px;">Searching verified database...</div>';
+          globalSearchResults.innerHTML = '<div style="padding:16px;text-align:center;color:#94A3B8;font-size:13px;">Searching wire archive...</div>';
 
           try {
             let res = null;
@@ -442,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (articles.length === 0) {
               globalSearchResults.innerHTML = `
                 <div style="padding:24px 16px;text-align:center;">
-                  <div style="font-size:13px;color:#94A3B8;margin-bottom:8px;">No matching verified articles found for "${sanitize(query)}"</div>
+                  <div style="font-size:13px;color:#94A3B8;margin-bottom:8px;">No matching stories found for "${sanitize(query)}"</div>
                   <a href="/latest.html?q=${encodeURIComponent(query)}" style="font-size:12px;color:#00F59B;font-weight:600;text-decoration:none;">Search entire archive &rarr;</a>
                 </div>
               `;
@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
             `;
           } catch (err) {
-            globalSearchResults.innerHTML = '<div style="padding:16px;text-align:center;color:#EF4444;font-size:12px;">Error retrieving results.</div>';
+            globalSearchResults.innerHTML = '<div style="padding:16px;text-align:center;color:#EF4444;font-size:12px;">Search is currently unavailable.</div>';
           }
         }
       }, 250);
@@ -550,13 +550,13 @@ document.addEventListener('DOMContentLoaded', () => {
             <span>Top Stories</span>
           </a>
           <a href="/latest.html" class="sidebar-nav-item ${(curPage === 'latest.html' && !curCat) ? 'active' : ''}">
-            <span>All News & Wire Feed</span>
+            <span>All Wire Feeds</span>
           </a>
           <a href="/factcheck.html" class="sidebar-nav-item ${curPage === 'factcheck.html' ? 'active' : ''}">
             <span>Fact Check Workbench</span>
           </a>
           <a href="/trending.html" class="sidebar-nav-item ${curPage === 'trending.html' ? 'active' : ''}">
-            <span>Trending Wire Stories</span>
+            <span>Trending Stories</span>
           </a>
           <a href="/bookmarks.html" class="sidebar-nav-item ${curPage === 'bookmarks.html' ? 'active' : ''}">
             <span>Saved Bookmarks</span>

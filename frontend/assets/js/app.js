@@ -284,6 +284,22 @@ function getTruthBadge(article) {
   return { badgeClass: 'badge-verified', badgeLabel: `${score}VERIFIED` };
 }
 
+function getStoryStatusText(article) {
+  const credScore = Number(article.credibility_score) || 0;
+  const status = article.fact_check_status || 'verified';
+  if (status === 'corroborated' || (credScore >= 75 && credScore < 85)) {
+    return 'Corroborated';
+  }
+  if (status === 'developing' || (credScore >= 55 && credScore < 75)) {
+    return 'Developing';
+  }
+  if (status === 'disputed' || credScore < 55) {
+    return 'Unverified';
+  }
+  return 'Verified';
+}
+window.getStoryStatusText = getStoryStatusText;
+
 // News Card Builder with precise alignment
 function renderNewsCard(article, indexOrOptions) {
   const isLead = indexOrOptions === 0 || indexOrOptions === true || Boolean(indexOrOptions && indexOrOptions.isLead);
@@ -296,16 +312,11 @@ function renderNewsCard(article, indexOrOptions) {
   const fallbackImg = getCategoryDefaultImage(article.category?.name || article.category_name, article.title);
   const imgUrl = safeUrl(article.image_url) || fallbackImg;
   const sourceUrl = safeUrl(article.source_url);
-  const wordCount = (article.content || article.summary || '').split(/\s+/).length;
-  const readMins = Math.max(1, Math.ceil(wordCount / 180));
-  const { badgeClass, badgeLabel } = getTruthBadge(article);
+  const statusText = getStoryStatusText(article);
 
   const sourceLinkHtml = sourceUrl
     ? `<a href="${sourceUrl}" target="_blank" rel="noopener noreferrer" class="card-source-link hover-accent" title="Open source wire article: ${safeSource}"><span>${safeSource}</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></a>`
     : `<span class="text-xs text-muted font-medium">${safeSource}</span>`;
-
-  const isRecent = timeStr.includes('m ago') || timeStr === 'Just now';
-  const liveIndicatorHtml = isRecent ? '<span class="badge badge-verified">LIVE</span>' : '';
 
   const imgAttrs = isLead
     ? 'width="1200" height="675" fetchpriority="high" decoding="async"'
@@ -315,19 +326,18 @@ function renderNewsCard(article, indexOrOptions) {
     <article class="story-row" id="article-${safeId}">
       <div class="story-row-main">
         <div class="story-row-kicker">
-          <span class="badge ${badgeClass}">${badgeLabel}</span>
-          ${liveIndicatorHtml}
-          <span class="dot">/</span>
           <span>${safeCat}</span>
-          <span class="dot">/</span>
-          <span>${readMins} min read</span>
-          <span class="dot">/</span>
-          <span>${timeStr}</span>
         </div>
         <h3 class="story-row-title"><a href="/article/${safeId}">${safeTitle}</a></h3>
         <p class="story-row-summary">${safeSummary}</p>
         <div class="story-row-foot">
-          ${sourceLinkHtml}
+          <div class="story-meta flex items-center gap-2 flex-wrap">
+            ${sourceLinkHtml}
+            <span class="dot" aria-hidden="true">&middot;</span>
+            <span>${timeStr}</span>
+            <span class="dot" aria-hidden="true">&middot;</span>
+            <span>${statusText}</span>
+          </div>
           <div class="story-row-actions">
             <button onclick="handleSaveBookmark(${safeId}, this)" class="btn btn-ghost btn-sm btn-icon bookmark-trigger-btn" title="Save Bookmark" aria-label="Save bookmark">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
@@ -354,7 +364,7 @@ async function handleSaveBookmark(articleId, btnEl) {
   } catch (_) {}
 
   if (!user && !localStorage.getItem('samachar_token')) {
-    showToast('Please sign in to save bookmarks', 'error');
+    showToast('Sign in to save stories to your archive.', 'error');
     setTimeout(() => { 
       const ret = encodeURIComponent(window.location.pathname + window.location.search);
       window.location.href = `/login.html?redirect=${ret}`; 
@@ -373,7 +383,7 @@ async function handleSaveBookmark(articleId, btnEl) {
       throw new Error('Bookmark service unavailable.');
     }
     await createBookmark(articleId);
-    showToast('Article saved to your research bookmarks!', 'success');
+    showToast('Story saved to bookmarks.', 'success');
   } catch (err) {
     showToast(err.message || 'Could not save bookmark.', 'error');
   }
@@ -399,14 +409,13 @@ function showLiveStoriesPill(count, onRefreshCallback) {
     _liveStoryPillEl.id = 'liveNewStoriesPill';
     _liveStoryPillEl.className = 'live-stories-pill';
     _liveStoryPillEl.innerHTML = `
-      <span class="live-pulse-dot"></span>
-      <span id="livePillText">1 new verified story available</span>
-      <span class="live-pill-action">Show Updates ↑</span>
+      <span id="livePillText">1 new story available</span>
+      <span class="live-pill-action">Refresh</span>
     `;
     document.body.appendChild(_liveStoryPillEl);
   }
 
-  const label = count > 1 ? `${count} new verified stories available` : `1 new breaking story available`;
+  const label = count > 1 ? `${count} new stories available` : '1 new story available';
   const textEl = _liveStoryPillEl.querySelector('#livePillText');
   if (textEl) textEl.textContent = label;
 

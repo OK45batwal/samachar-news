@@ -198,31 +198,19 @@
       <div class="flex items-center gap-4">
         <span id="currentDateDisplay">Tuesday, Sep 1, 2026</span>
         <span>·</span>
-        <span class="text-accent flex items-center gap-1.5 font-semibold">
-          <span class="radar-sweep-icon"></span>
-          Wire feeds updating continuously
-        </span>
-        <span>·</span>
-        <span class="flex items-center gap-1 text-secondary text-xs">
-          <span>Next Wire Ingestion:</span>
-          <strong id="liveSyncCountdown" class="text-accent font-mono live-sync-countdown">24:18</strong>
-        </span>
+        <span class="text-secondary">Wire Desk: Active</span>
       </div>
       <div class="flex items-center gap-4">
-        <a href="/factcheck.html" class="text-accent font-semibold flex items-center gap-1">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Claim Verification Tool
-        </a>
+        <a href="/factcheck.html" class="text-accent font-semibold">Claim Verifier</a>
         <a href="/trending.html" class="text-secondary hover:text-accent">Trending Stories</a>
         <a href="/" class="text-secondary hover:text-accent">Overview</a>
       </div>
     </div>
   </div>
 
-  <!-- Breaking Fact Ticker Bar -->
+  <!-- Wire Ticker Bar -->
   <div class="ticker-bar">
     <div class="ticker-label">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       LATEST WIRE
     </div>
     <div class="ticker-track" id="tickerTrack">
@@ -573,16 +561,14 @@
         });
 
         if (res.articles && res.articles.length) {
-          // Dynamically populate Breaking Fact Ticker with the latest live wire headlines
+          // Dynamically populate Wire Ticker with the latest live wire headlines
           const tickerTrack = document.getElementById('tickerTrack');
           if (tickerTrack) {
             tickerTrack.innerHTML = res.articles.slice(0, 6).map(a => {
-              const b = getTruthBadge(a);
               return `
               <div class="ticker-item">
-                <span class="badge ${b.badgeClass}">${b.badgeLabel}</span>
                 <a href="/article/${Number(a.id) || 0}">${sanitize(a.title)}</a>
-                <span class="text-xs text-muted font-mono ml-1">&middot; ${timeAgo(a.published_at)}</span>
+                <span class="text-xs text-muted font-mono ml-1">&middot; ${sanitize(a.source?.name || a.source_name || 'Wire')} &middot; ${timeAgo(a.published_at)}</span>
               </div>
             `;
             }).join('');
@@ -641,9 +627,9 @@
         ? `<a href="${side2SourceUrl}" target="_blank" rel="noopener noreferrer" class="hover-accent bento-source-link" title="Original Wire Report: ${side2Source}">${side2Source} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></a>`
         : `<span>${side2Source}</span>`;
 
-      const mainBadge = getTruthBadge(main);
-      const side1Badge = getTruthBadge(side1);
-      const side2Badge = getTruthBadge(side2);
+      const mainStatus = typeof getStoryStatusText === 'function' ? getStoryStatusText(main) : 'Verified';
+      const side1Status = typeof getStoryStatusText === 'function' ? getStoryStatusText(side1) : 'Verified';
+      const side2Status = typeof getStoryStatusText === 'function' ? getStoryStatusText(side2) : 'Verified';
 
       heroMain.classList.remove('card-3d');
       heroMain.innerHTML = `
@@ -652,43 +638,49 @@
         </div>
         <div class="bento-main-content">
           <div class="story-row-kicker">
-            <span class="badge ${mainBadge.badgeClass}">${mainBadge.badgeLabel}</span>
-            <span class="dot">/</span>
             <span>${sanitize(main.category?.name || 'Top Story')}</span>
-            <span class="dot">/</span>
-            <span>${timeAgo(main.published_at)}</span>
           </div>
           <h2 class="heading-lg my-2"><a href="/article/${Number(main.id) || 0}">${sanitize(main.title)}</a></h2>
           <p class="text-sm text-secondary line-clamp-2">${sanitize(main.summary || '')}</p>
-          <div class="story-row-foot bento-main-foot">${mainSourceLink}</div>
+          <div class="story-row-foot bento-main-foot">
+            <div class="story-meta flex items-center gap-2 flex-wrap">
+              ${mainSourceLink}
+              <span aria-hidden="true">&middot;</span>
+              <span>${timeAgo(main.published_at)}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>${mainStatus}</span>
+            </div>
+          </div>
         </div>
       `;
 
       heroSide.innerHTML = `
         <div class="bento-side-card">
           <div class="story-row-kicker">
-            <span class="badge ${side1Badge.badgeClass}">${side1Badge.badgeLabel}</span>
-            <span class="dot">/</span>
             <span>${sanitize(side1.category?.name || 'Top Story')}</span>
           </div>
           <h3 class="heading-sm mb-1"><a href="/article/${Number(side1.id) || 0}">${sanitize(side1.title)}</a></h3>
           <p class="text-xs text-secondary line-clamp-2">${sanitize(side1.summary || '')}</p>
-          <div class="flex items-center justify-between text-xs text-muted mt-3">
+          <div class="story-meta flex items-center gap-2 flex-wrap mt-3">
             ${side1SourceLink}
+            <span aria-hidden="true">&middot;</span>
             <span>${timeAgo(side1.published_at)}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>${side1Status}</span>
           </div>
         </div>
         <div class="bento-side-card">
           <div class="story-row-kicker">
-            <span class="badge ${side2Badge.badgeClass}">${side2Badge.badgeLabel}</span>
-            <span class="dot">/</span>
             <span>${sanitize(side2.category?.name || 'Top Story')}</span>
           </div>
           <h3 class="heading-sm mb-1"><a href="/article/${Number(side2.id) || 0}">${sanitize(side2.title)}</a></h3>
           <p class="text-xs text-secondary line-clamp-2">${sanitize(side2.summary || '')}</p>
-          <div class="flex items-center justify-between text-xs text-muted mt-3">
+          <div class="story-meta flex items-center gap-2 flex-wrap mt-3">
             ${side2SourceLink}
+            <span aria-hidden="true">&middot;</span>
             <span>${timeAgo(side2.published_at)}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>${side2Status}</span>
           </div>
         </div>
       `;

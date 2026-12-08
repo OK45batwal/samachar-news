@@ -106,11 +106,11 @@
       <div class="flex items-center gap-4">
         <span id="currentDateDisplay">Tuesday, Sep 1, 2026</span>
         <span>·</span>
-        <span class="text-accent font-semibold">Feed: <strong id="channelHeadingTag">All Categories</strong></span>
+        <span class="text-secondary">Feed: <strong id="channelHeadingTag" class="text-primary font-semibold">All Categories</strong></span>
       </div>
       <div class="flex items-center gap-4">
-        <a href="/factcheck.html" class="text-accent font-semibold flex items-center gap-1">Claim Verifier</a>
-        <a href="/trending.html" class="text-secondary">Trending Stories</a>
+        <a href="/factcheck.html" class="text-accent font-semibold">Claim Verifier</a>
+        <a href="/trending.html" class="text-secondary hover:text-accent">Trending Stories</a>
       </div>
     </div>
   </div>
@@ -394,7 +394,6 @@
           if (!append) {
             grid.innerHTML = `
               <div class="card p-8 text-center w-full" style="grid-column: 1 / -1; max-width: 480px; margin: 32px auto; background: var(--bg-surface-1);">
-                <div style="font-size: 36px; margin-bottom: 12px;"></div>
                 <h3 class="heading-sm mb-2">No Matching Stories Found</h3>
                 <p class="text-xs text-secondary mb-4">We couldn't find any verified reports matching "${sanitize(searchQuery || '')}".</p>
                 <a href="/latest.html" class="btn btn-secondary btn-sm" style="display:inline-flex;margin: 0 auto;text-decoration:none;">View All Stories</a>

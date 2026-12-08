@@ -60,14 +60,11 @@
       <div class="flex items-center gap-4">
         <span id="currentDateDisplay">Tuesday, Sep 1, 2026</span>
         <span>·</span>
-        <span class="text-accent flex items-center gap-1 font-semibold">
-          <span class="logo-dot"></span>
-          Real-Time Wire Intelligence Active
-        </span>
+        <span class="text-secondary">Wire Desk: Active</span>
       </div>
       <div class="flex items-center gap-4">
-        <a href="/home.html" class="text-secondary hover:text-accent font-semibold">Live News Portal &rarr;</a>
-        <a href="/factcheck.html" class="text-accent font-semibold flex items-center gap-1">Claim Verifier</a>
+        <a href="/home.html" class="text-secondary hover:text-accent">Top Stories</a>
+        <a href="/factcheck.html" class="text-accent font-semibold">Claim Verifier</a>
       </div>
     </div>
   </div>
@@ -133,10 +130,7 @@
   <main id="mainContent" class="container py-8">
     <div class="flex items-center justify-between mb-6 pb-4 border-bottom" style="flex-wrap: wrap; gap: 12px;">
       <div>
-        <div class="flex items-center gap-2 mb-1">
-          <span class="badge" style="background: rgba(255, 77, 77, 0.15); color: #FF4D4D; border: 1px solid rgba(255, 77, 77, 0.35);">LIVE WIRE VELOCITY</span>
-          <span class="badge badge-verified">REAL-TIME DATASET</span>
-        </div>
+        <div class="text-xs font-mono text-muted uppercase tracking-wider mb-1">Wire Edition &middot; Ranked by Corroboration</div>
         <h1 class="heading-lg">Trending dispatches</h1>
         <p class="text-xs text-secondary">Stories ranked by global wire corroboration, readership velocity, and credibility score.</p>
       </div>
@@ -255,7 +249,7 @@
           const leadImg = safeUrl(lead.image_url) || leadFallbackImg;
           const leadCat = sanitize(lead.category?.name || lead.category_name || 'Top Wire');
           const leadSource = sanitize(lead.source?.name || lead.source_name || 'Reuters Wire');
-          const leadBadge = getTruthBadge(lead);
+          const leadStatus = typeof getStoryStatusText === 'function' ? getStoryStatusText(lead) : 'Verified';
           const leadId = Number(lead.id) || 0;
 
           spotlight.style.display = 'block';
@@ -265,18 +259,20 @@
                 <div class="story-row-kicker">
                   <span>#01</span>
                   <span class="dot">/</span>
-                  <span class="badge ${leadBadge.badgeClass}">${leadBadge.badgeLabel}</span>
-                  <span class="dot">/</span>
                   <span>${leadCat}</span>
-                  <span class="dot">/</span>
-                  <span>${timeAgo(lead.published_at)}</span>
                 </div>
                 <h2 class="story-row-title" style="font-size: clamp(24px, 3vw, 38px);">
                   <a href="/article/${leadId}">${sanitize(lead.title)}</a>
                 </h2>
                 <p class="story-row-summary">${sanitize(lead.summary || '')}</p>
                 <div class="story-row-foot">
-                  <span class="card-source-link">${leadSource}</span>
+                  <div class="story-meta flex items-center gap-2 flex-wrap">
+                    <span class="card-source-link">${leadSource}</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>${timeAgo(lead.published_at)}</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>${leadStatus}</span>
+                  </div>
                   <div class="story-row-actions">
                     <button onclick="handleSaveBookmark(${leadId})" class="btn btn-ghost btn-sm" title="Bookmark" aria-label="Bookmark story">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
