@@ -121,8 +121,8 @@
           <span>SAMACHAR</span><span class="logo-dot" aria-hidden="true"></span>
         </a>
         <nav class="landing-nav" aria-label="Landing navigation">
-          <a href="#how" class="landing-nav-link">How It Works</a>
-          <a href="#heroFactCheck" class="landing-nav-link">Live Fact Check</a>
+          <a href="#how" class="landing-nav-link">Methodology</a>
+          <a href="#heroFactCheck" class="landing-nav-link">Claim Check</a>
           <a href="/home.html" class="landing-nav-link">Newsroom</a>
         </nav>
       </div>
@@ -146,7 +146,7 @@
         <div class="landing-hero-inner">
           <div class="landing-kicker">
             <span class="landing-kicker-dot" aria-hidden="true"></span>
-            <span>A Wire-First News Desk</span>
+            <span>Wire-First News Intelligence</span>
           </div>
 
           <h1 class="landing-hero-title">
@@ -155,55 +155,14 @@
           </h1>
 
           <p class="landing-hero-subtitle">
-            Samachar ingests accredited news wires, clusters the same event across outlets, and surfaces verified atomic claims alongside every original source link.
+            Samachar aggregates accredited news wires, groups related dispatches by event, and presents verifiable claims alongside every primary source link.
           </p>
 
           <div class="landing-hero-ctas">
             <a href="/home.html" class="landing-btn-primary">
-              Open Newsroom &rarr;
+              Enter Newsroom &rarr;
             </a>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Interactive Claim Verification Preview Section -->
-    <section class="landing-demo-section" aria-label="Live claim verification">
-      <div class="container">
-        <div class="landing-demo-head">
-          <span class="landing-section-kicker">Interactive Demo</span>
-          <h2 class="landing-demo-title">Test a claim against the wire record.</h2>
-          <p class="landing-demo-sub">Paste any headline or pick a sample claim below to see how Samachar scores corroboration.</p>
-        </div>
-        <div class="landing-workbench" id="heroFactCheck">
-            <div class="landing-workbench-head">
-              <span class="landing-workbench-label">Live Claim Verification</span>
-              <a href="/factcheck.html" class="landing-workbench-link">Open Full Workbench &rarr;</a>
-            </div>
-
-            <form id="heroClaimForm" class="landing-claim-form">
-              <label for="heroClaimInput" class="sr-only">Enter a claim or headline to verify</label>
-              <input
-                type="text"
-                id="heroClaimInput"
-                class="landing-claim-input"
-                placeholder="e.g. WHO reports 78% drop in pediatric malaria mortality following vaccine rollout"
-                required
-              />
-              <button type="submit" id="heroClaimSubmit" class="landing-claim-submit">
-                Verify Claim &rarr;
-              </button>
-            </form>
-
-            <div class="landing-presets" aria-label="Sample claims">
-              <span class="landing-presets-label">Try:</span>
-              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('WHO reports 78% drop in pediatric malaria mortality following vaccine rollout')">#MalariaVaccine</button>
-              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('Global Semiconductor Alliance ratifies 1.4nm photonic chip architecture')">#1.4nmChips</button>
-              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('SHOCKING: Miracle herbal water cures all chronic diabetes overnight without insulin!')">#MiracleCure</button>
-              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('Anonymous leaks claim central banks will replace fiat currency with secret cryptocurrency by Friday')">#CryptoRumour</button>
-            </div>
-
-            <div id="heroClaimResult" class="landing-claim-result" style="display: none;" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -243,20 +202,20 @@
           </div>
           <div class="landing-stat-cell">
             <div class="landing-stat-value" id="statTruthAvg">&mdash;</div>
-            <div class="landing-stat-label">Avg. Truth Index</div>
+            <div class="landing-stat-label">Avg. Credibility Score</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3-Step How Samachar Works -->
+    <!-- 3-Step Methodology -->
     <section class="landing-how" id="how">
       <div class="container">
         <div class="landing-section-head">
-          <span class="landing-section-kicker">How Samachar Works</span>
-          <h2 class="landing-section-title">From raw wire to verified record.</h2>
+          <span class="landing-section-kicker">Editorial Methodology</span>
+          <h2 class="landing-section-title">From primary wire to verified record.</h2>
           <p class="landing-section-lead">
-            Built for readers who want primary reporting without algorithmic outrage. Every story follows a transparent three-stage pipeline.
+            Designed for readers who require primary reporting without algorithmic amplification. Every story follows a transparent three-stage process.
           </p>
         </div>
 
@@ -265,25 +224,66 @@
             <div class="landing-step-num">01 / WIRE INGESTION</div>
             <h3 class="landing-step-title">Wire Ingestion</h3>
             <p class="landing-step-desc">
-              Samachar continuously ingests dispatches from named wire networks and primary publishers, preserving original headlines, timestamps, and source URLs.
+              Dispatches are collected from named wire services and primary publishers, preserving original headlines, timestamps, and source URLs.
             </p>
           </article>
 
           <article class="landing-step">
-            <div class="landing-step-num">02 / MULTI-SOURCE CORROBORATION</div>
+            <div class="landing-step-num">02 / CORROBORATION</div>
             <h3 class="landing-step-title">Multi-Source Corroboration</h3>
             <p class="landing-step-desc">
-              When multiple outlets report on the same event, dispatches are grouped into one story cluster so you can compare framing, attribution, and consensus side by side.
+              Related reports on the same event are grouped into a single story cluster so framing, attribution, and consensus can be compared side by side.
             </p>
           </article>
 
           <article class="landing-step">
-            <div class="landing-step-num">03 / ATOMIC CLAIMS</div>
+            <div class="landing-step-num">03 / CLAIM VERIFICATION</div>
             <h3 class="landing-step-title">Atomic Claims</h3>
             <p class="landing-step-desc">
-              Specific factual claims are extracted and scored against corroborating wires—clearly marking what is verified, developing, or disputed without inventing missing context.
+              Specific factual assertions are extracted and scored against corroborating wires, distinguishing verified reporting from developing or disputed claims.
             </p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Claim Check Section -->
+    <section class="landing-demo-section" aria-label="Live claim verification">
+      <div class="container">
+        <div class="landing-demo-head">
+          <span class="landing-section-kicker">Claim Verification</span>
+          <h2 class="landing-demo-title">Check a claim against the wire record.</h2>
+          <p class="landing-demo-sub">Enter a headline or select a sample statement below to inspect source corroboration.</p>
+        </div>
+        <div class="landing-workbench" id="heroFactCheck">
+            <div class="landing-workbench-head">
+              <span class="landing-workbench-label">Claim Verification</span>
+              <a href="/factcheck.html" class="landing-workbench-link">Open Full Workbench &rarr;</a>
+            </div>
+
+            <form id="heroClaimForm" class="landing-claim-form">
+              <label for="heroClaimInput" class="sr-only">Enter a claim or headline to verify</label>
+              <input
+                type="text"
+                id="heroClaimInput"
+                class="landing-claim-input"
+                placeholder="e.g. WHO reports 78% drop in pediatric malaria mortality following vaccine rollout"
+                required
+              />
+              <button type="submit" id="heroClaimSubmit" class="landing-claim-submit">
+                Verify Claim &rarr;
+              </button>
+            </form>
+
+            <div class="landing-presets" aria-label="Sample claims">
+              <span class="landing-presets-label">Samples:</span>
+              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('WHO reports 78% drop in pediatric malaria mortality following vaccine rollout')">Malaria vaccine mortality</button>
+              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('Global Semiconductor Alliance ratifies 1.4nm photonic chip architecture')">1.4nm photonic chips</button>
+              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('Unverified report claims herbal water cures chronic diabetes overnight without insulin')">Unverified medical claim</button>
+              <button type="button" class="landing-preset-btn" onclick="setHeroClaim('Anonymous leaks claim central banks will replace fiat currency with secret cryptocurrency by Friday')">Central bank currency rumour</button>
+            </div>
+
+            <div id="heroClaimResult" class="landing-claim-result" style="display: none;" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -295,9 +295,9 @@
           <span class="landing-section-kicker">Inside the Newsroom</span>
           <h2 class="landing-section-title">One event. Every report.</h2>
           <p class="landing-section-lead" style="margin-bottom: 28px;">
-            Step straight into the live desk. Browse the front page, filter wire feeds by beat, or inspect individual claims in the workbench.
+            Enter the live newsroom to read the front page, filter wire feeds by beat, or inspect individual claims in the verification workbench.
           </p>
-          <a href="/home.html" class="landing-btn-primary">Open Newsroom &rarr;</a>
+          <a href="/home.html" class="landing-btn-primary">Enter Newsroom &rarr;</a>
         </div>
 
         <nav class="landing-desk-index" aria-label="Newsroom sections">

@@ -348,13 +348,12 @@
       <div class="flex items-center gap-4">
         <span id="currentDateDisplay">Tuesday, Sep 1, 2026</span>
         <span>·</span>
-        <span class="text-accent font-semibold flex items-center gap-1.5">
-          <span class="radar-sweep-icon"></span>
-          Article Intelligence
+        <span class="text-accent font-semibold">
+          Wire Desk
         </span>
         <span>·</span>
         <span class="flex items-center gap-1 text-secondary text-xs">
-          <span>Next Wire Ingestion:</span>
+          <span>Next refresh:</span>
           <strong id="liveSyncCountdown" class="text-accent font-mono live-sync-countdown">24:18</strong>
         </span>
       </div>
@@ -441,38 +440,37 @@
     <!-- Article Content -->
     <div id="articleContent" class="is-hidden">
 
-    <!-- Category & Time -->
+    <!-- Category & Credibility -->
     <div class="flex items-center gap-3 mb-3 flex-wrap">
-      <span class="badge badge-verified" id="articleBadge">READING WIRE</span>
-      <span class="text-xs text-accent font-semibold" id="articleCategory">Technology</span>
-      <span class="text-xs text-muted">·</span>
-      <span class="text-xs text-muted" id="articleDate">Just now</span>
-      <span class="text-xs text-muted is-hidden" id="articleReadTimeSep">·</span>
-      <span class="text-xs text-muted font-mono is-hidden" id="articleReadTime">~1 min read</span>
+      <span class="badge badge-verified" id="articleBadge">WIRE REPORT</span>
+      <span class="text-xs text-accent font-semibold uppercase tracking-wider" id="articleCategory">Technology</span>
     </div>
 
     <!-- Article Headline -->
     <h1 class="heading-xl mb-4" id="articleTitle">Loading Article...</h1>
 
-    <!-- Author, Source & Action Buttons -->
+    <!-- Source · Date · Read time Byline & Action Buttons -->
     <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-bottom flex-wrap">
-      <div class="flex items-center gap-2 text-xs text-secondary">
-        <span>Reporting by <strong id="articleAuthor" class="text-primary">Editorial Wire</strong></span>
-        <span>·</span>
-        <span>Primary Wire: <a id="articleSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="article-source-link" title="Open primary wire dispatch"><span id="articleSource">Reuters</span> <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></a></span>
+      <div class="flex items-center gap-2 text-xs text-secondary flex-wrap">
+        <a id="articleSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="article-source-link" title="Open primary wire dispatch"><span id="articleSource">Reuters</span> <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></a>
+        <span class="text-muted">·</span>
+        <span id="articleDate">Just now</span>
+        <span class="text-muted is-hidden" id="articleReadTimeSep">·</span>
+        <span class="text-muted font-mono is-hidden" id="articleReadTime">~1 min read</span>
+        <span class="text-muted">·</span>
+        <span>By <strong id="articleAuthor" class="text-primary">Editorial Wire</strong></span>
       </div>
       <div class="flex items-center gap-2 article-action-buttons">
-        <button id="openCopilotBtn" class="btn btn-primary btn-sm flex items-center gap-1 btn-copilot-trigger" title="Open Socratic Copilot">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <button id="openCopilotBtn" class="btn btn-primary btn-sm flex items-center gap-1 btn-copilot-trigger" title="Open Article Assistant">
           Ask Copilot
         </button>
-        <a id="headerSourceBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm flex items-center gap-1" title="Read original wire source dispatch">
+        <a id="headerSourceBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm flex items-center gap-1" title="Read original wire dispatch">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-          Source ↗
+          Source
         </a>
         <button id="bookmarkBtn" class="btn btn-secondary btn-sm flex items-center gap-1" aria-label="Save bookmark">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-          Save Bookmark
+          Save
         </button>
         <div class="reading-tools" role="group" aria-label="Reading text size">
           <button id="fontDecreaseBtn" class="btn btn-ghost btn-sm" title="Smaller text" aria-label="Decrease article text size">A−</button>
@@ -490,7 +488,7 @@
       <div class="flex items-center gap-3">
         <button id="audioPlayBtn" class="btn btn-primary btn-sm flex items-center gap-2">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span id="audioPlayText">Listen to Story</span>
+          <span id="audioPlayText">Listen</span>
         </button>
         <div id="audioVisualizerBars" class="soundwave-visualizer is-hidden">
           <span class="soundwave-bar"></span>
@@ -499,7 +497,7 @@
           <span class="soundwave-bar"></span>
           <span class="soundwave-bar"></span>
         </div>
-        <span class="text-xs text-secondary font-mono" id="audioStatusText">AI Voice Synthesis</span>
+        <span class="text-xs text-secondary font-mono" id="audioStatusText">Audio Briefing</span>
       </div>
       <div class="flex items-center gap-2">
         <button id="audioSpeedBtn" class="btn btn-ghost btn-sm font-mono text-xs" aria-label="Playback speed">1.0x</button>
@@ -527,24 +525,24 @@
       </div>
     </div>
 
-    <!-- Next-Gen Cognitive Depth Dock -->
+    <!-- Reading Format Selector -->
     <div class="depth-dock-wrapper" id="depthDockWrapper">
       <div class="depth-dock">
         <button type="button" class="depth-btn" data-depth="radar" id="depthBtnRadar">
-          <span>15s Radar</span>
+          <span>Key Points</span>
           <span class="depth-badge" id="depthBadgeRadar">15s</span>
         </button>
         <button type="button" class="depth-btn" data-depth="brief" id="depthBtnBrief">
-          <span>2m Brief</span>
+          <span>Executive Brief</span>
           <span class="depth-badge" id="depthBadgeBrief">90s</span>
         </button>
         <button type="button" class="depth-btn active" data-depth="deep" id="depthBtnDeep">
-          <span>Deep Dive</span>
+          <span>Full Report</span>
           <span class="depth-badge" id="depthBadgeDeep">Full</span>
         </button>
         <button type="button" class="depth-btn" data-depth="eli5" id="depthBtnEli5">
-          <span>ELI5</span>
-          <span class="depth-badge">Analogy</span>
+          <span>Plain Summary</span>
+          <span class="depth-badge">Overview</span>
         </button>
       </div>
     </div>
@@ -598,12 +596,12 @@
         </div>
       </div>
 
-      <!-- Pane 3: Deep Dive (Full Article Content) -->
+      <!-- Pane 3: Full Report -->
       <div id="paneDeep" class="depth-view-pane active">
-        <!-- Executive Takeaways Box -->
+        <!-- Editorial Summary Box -->
         <div class="card p-5 mb-6 surface-card-accent">
           <div class="text-xs font-bold text-accent mb-2 uppercase tracking-wide flex items-center gap-2">
-            <span id="articleSummaryLabel">EXECUTIVE INTELLIGENCE SUMMARY</span>
+            <span id="articleSummaryLabel">EDITORIAL SUMMARY</span>
           </div>
           <p class="text-sm text-secondary leading-loose" id="articleSummaryText"></p>
         </div>
@@ -612,40 +610,40 @@
           <p>Loading full story content...</p>
         </div>
 
-        <!-- Wire Summary Banner (shown beside/below the body when body < 800 chars) -->
+        <!-- Wire Summary Notice (shown below the body when body < 800 chars) -->
         <div id="wireSummaryBanner" class="wire-summary-banner is-hidden">
           <div class="flex-1-min">
             <div class="flex items-center gap-2 mb-1">
               <span class="badge badge-verified">Wire summary</span>
             </div>
             <p class="text-xs text-secondary mb-0 leading-relaxed">
-              This dispatch is a brief wire summary. Continue to the primary publisher for the complete report.
+              This dispatch is an abridged wire summary. Consult the primary publisher for the complete report.
             </p>
           </div>
           <a id="wireSummaryCta" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm wire-summary-cta">
-            Read the full report ↗
+            Read full report
           </a>
         </div>
       </div>
 
-      <!-- Pane 4: ELI5 (Explain Like I'm 5) -->
+      <!-- Pane 4: Plain Summary -->
       <div id="paneEli5" class="depth-view-pane">
         <div class="card p-6 surface-card-1">
-          <div class="badge badge-verified mb-3">EXPLAIN LIKE I'M 5</div>
+          <div class="badge badge-verified mb-3">PLAIN-LANGUAGE OVERVIEW</div>
           <div class="eli5-analogy-box">
             <div class="flex items-center gap-2 text-xs font-bold text-warning uppercase mb-2">
-              <span>Everyday Analogy</span>
+              <span>Context &amp; Analogy</span>
             </div>
             <p class="text-sm text-primary mb-3 article-eli5-analogy" id="eli5AnalogyText"></p>
-            <div class="text-xs text-secondary"><strong>The Core Concept:</strong> <span id="eli5BigIdeaText"></span></div>
+            <div class="text-xs text-secondary"><strong>Core Concept:</strong> <span id="eli5BigIdeaText"></span></div>
           </div>
           
           <div class="card p-4 mb-4 surface-card-accent-sm">
-            <h4 class="text-xs font-bold text-accent uppercase mb-1">Why should you care?</h4>
+            <h4 class="text-xs font-bold text-accent uppercase mb-1">Significance</h4>
             <p class="text-xs text-secondary mb-0 leading-relaxed" id="eli5WhyCareText"></p>
           </div>
 
-          <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-2">Plain English Jargon Buster</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-muted mb-2">Key Terms</h4>
           <div class="jargon-grid" id="eli5JargonList"></div>
         </div>
       </div>
@@ -685,16 +683,16 @@
       <summary class="analysis-disclosure-summary">
         <span class="analysis-disclosure-title">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-          <span>Show analysis</span>
-          <span class="text-xs text-muted font-mono">(Claims · Perspective Prism · Personal Impact · Copilot)</span>
+          <span>Verification &amp; Analysis</span>
+          <span class="text-xs text-muted font-mono">(Claims · Perspectives · Impact · Copilot)</span>
         </span>
         <span class="analysis-disclosure-chevron" aria-hidden="true">▾</span>
       </summary>
       <div class="analysis-disclosure-body">
         <div class="analysis-tabs" role="tablist" aria-label="Article analysis modules">
           <button type="button" class="analysis-tab-btn active" role="tab" aria-selected="true" aria-controls="analysisPanelClaims" id="analysisTabClaims" data-analysis-tab="claims">Claims &amp; Scorecard</button>
-          <button type="button" class="analysis-tab-btn" role="tab" aria-selected="false" aria-controls="analysisPanelPrism" id="analysisTabPrism" data-analysis-tab="prism">Perspective Prism</button>
-          <button type="button" class="analysis-tab-btn" role="tab" aria-selected="false" aria-controls="analysisPanelImpact" id="analysisTabImpact" data-analysis-tab="impact">Personal Impact</button>
+          <button type="button" class="analysis-tab-btn" role="tab" aria-selected="false" aria-controls="analysisPanelPrism" id="analysisTabPrism" data-analysis-tab="prism">Perspectives</button>
+          <button type="button" class="analysis-tab-btn" role="tab" aria-selected="false" aria-controls="analysisPanelImpact" id="analysisTabImpact" data-analysis-tab="impact">Impact</button>
           <button type="button" class="analysis-tab-btn" role="tab" aria-selected="false" aria-controls="analysisPanelCopilot" id="analysisTabCopilot" data-analysis-tab="copilot">Copilot</button>
         </div>
 
@@ -704,7 +702,6 @@
             <div class="flex items-center justify-between mb-3 layer-z-20">
               <span class="badge badge-verified" id="scorecardStatusBadge">SOURCE CHECK</span>
               <span class="font-mono text-xs text-muted flex items-center gap-1.5">
-                <span class="radar-sweep-icon radar-sweep-sm"></span>
                 <span id="scorecardSpectrum">Neutral Analytic</span>
               </span>
             </div>
@@ -785,8 +782,8 @@
           <div class="card p-6 surface-card-accent">
             <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
               <div class="flex items-center gap-2">
-                <span class="badge badge-verified badge-compact">PERSONAL IMPACT SIMULATOR</span>
-                <span class="text-xs text-muted">What does this story mean for YOU?</span>
+                <span class="badge badge-verified badge-compact">IMPACT ASSESSMENT</span>
+                <span class="text-xs text-muted">Estimated relevance by reader profile</span>
               </div>
               <span class="font-mono text-xs text-accent font-bold" id="impactRelevanceScore">92% Relevance</span>
             </div>
@@ -932,8 +929,8 @@
 
     <div class="copilot-messages" id="copilotMessages">
       <div class="copilot-msg-ai">
-        <strong>Hello! I am your Socratic News Copilot.</strong><br/>
-        I have indexed this verified dispatch. Highlight any sentence or tap an inquiry chip below to test counter-arguments, assess personal impact, or inspect verified citations.
+        <strong>Samachar Article Assistant.</strong><br/>
+        Select any passage or choose a prompt below to inspect citations, counter-arguments, or background context for this dispatch.
       </div>
     </div>
 
@@ -1597,7 +1594,7 @@
         const isWireSummary = rawBody.length < 800;
         const summaryLabelEl = document.getElementById('articleSummaryLabel');
         if (summaryLabelEl) {
-          summaryLabelEl.textContent = isWireSummary ? 'Wire summary' : 'EXECUTIVE INTELLIGENCE SUMMARY';
+          summaryLabelEl.textContent = isWireSummary ? 'Wire summary' : 'EDITORIAL SUMMARY';
         }
         const wireBanner = document.getElementById('wireSummaryBanner');
         const wireCta = document.getElementById('wireSummaryCta');
@@ -1607,7 +1604,7 @@
             if (wireCta) {
               if (sourceUrl) {
                 wireCta.href = sourceUrl;
-                wireCta.textContent = `Read the full report at ${sourceName} ↗`;
+                wireCta.textContent = `Read full report at ${sourceName}`;
                 wireCta.classList.remove('is-hidden');
               } else {
                 wireCta.classList.add('is-hidden');
@@ -1658,7 +1655,7 @@
 
         const chipsContainer = document.getElementById('corroboratingSourcesChips');
         const sources = (article.corroborating_sources && article.corroborating_sources.length) ? article.corroborating_sources : [sourceName];
-        chipsContainer.innerHTML = sources.map(s => `<span class="badge badge-corroborated">✓ ${sanitize(s)}</span>`).join('');
+        chipsContainer.innerHTML = sources.map(s => `<span class="badge badge-corroborated">${sanitize(s)}</span>`).join('');
         document.getElementById('scorecardSourcesCount').textContent = `${sources.length} ${sources.length === 1 ? 'Source' : 'Sources'}`;
         document.getElementById('scorecardStatusBadge').textContent = sources.length > 1 ? 'MULTIPLE SOURCES' : 'SINGLE SOURCE';
 
@@ -1720,7 +1717,7 @@
         if (isPlayingAudio) {
           window.speechSynthesis.cancel();
           isPlayingAudio = false;
-          playText.textContent = 'Listen to Story';
+          playText.textContent = 'Listen';
           playBtn.classList.remove('btn-secondary');
           playBtn.classList.add('btn-primary');
           const visualizer = document.getElementById('audioVisualizerBars');
@@ -1731,13 +1728,13 @@
           currentSpeech.rate = speechRate;
           currentSpeech.onend = () => {
             isPlayingAudio = false;
-            playText.textContent = 'Listen to Story';
+            playText.textContent = 'Listen';
             const visualizer = document.getElementById('audioVisualizerBars');
             if (visualizer) visualizer.classList.add('is-hidden');
           };
           window.speechSynthesis.speak(currentSpeech);
           isPlayingAudio = true;
-          playText.textContent = 'Pause Briefing';
+          playText.textContent = 'Pause';
           playBtn.classList.remove('btn-primary');
           playBtn.classList.add('btn-secondary');
           const visualizer = document.getElementById('audioVisualizerBars');

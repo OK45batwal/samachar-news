@@ -52,7 +52,7 @@
         <span>·</span>
         <span class="text-accent font-semibold flex items-center gap-1">
           <span class="logo-dot"></span>
-          Fact Check & Claim Verification Workbench
+          Claim Verification Workbench
         </span>
       </div>
       <div class="flex items-center gap-4">
@@ -123,10 +123,10 @@
   <main id="mainContent" class="container py-8" style="max-width: 880px; margin: 24px auto 64px;">
     
     <div class="text-center mb-8">
-      <span class="badge badge-verified mb-2" style="font-size:12px;padding:6px 14px">CLAIM CHECK</span>
-      <h1 class="heading-xl mb-2">Check a claim</h1>
+      <span class="badge badge-verified mb-2" style="font-size:12px;padding:6px 14px">CLAIM VERIFICATION</span>
+      <h1 class="heading-xl mb-2">Verify a Claim</h1>
       <p class="text-secondary text-sm" style="max-width: 600px; margin: 0 auto; line-height: 1.7;">
-        Paste a statement to see what the record supports — and where the sources disagree.
+        Enter a headline or factual statement to evaluate source corroboration and identify unsupported phrasing.
       </p>
     </div>
 
@@ -139,14 +139,14 @@
         </div>
         <div class="flex items-center justify-between" style="flex-wrap: wrap; gap: 12px;">
           <div class="flex items-center gap-2 text-xs text-muted" style="flex-wrap: wrap;">
-            <span>Sample tests:</span>
-            <button type="button" class="btn btn-ghost btn-sm text-accent" onclick="setSample('WHO reports 78% drop in pediatric malaria mortality following vaccine rollout')">#MalariaVaccine</button>
-            <button type="button" class="btn btn-ghost btn-sm text-accent" onclick="setSample('Global Semiconductor Alliance ratifies 1.4nm photonic chip architecture')">#1.4nmChips</button>
-            <button type="button" class="btn btn-ghost btn-sm text-accent" onclick="setSample('SHOCKING! Miracle cure discovered overnight by anonymous blogger!')">#ClickbaitTest</button>
+            <span>Samples:</span>
+            <button type="button" class="btn btn-ghost btn-sm text-accent" onclick="setSample('WHO reports 78% drop in pediatric malaria mortality following vaccine rollout')">Malaria vaccine mortality</button>
+            <button type="button" class="btn btn-ghost btn-sm text-accent" onclick="setSample('Global Semiconductor Alliance ratifies 1.4nm photonic chip architecture')">1.4nm photonic chips</button>
+            <button type="button" class="btn btn-ghost btn-sm text-accent" onclick="setSample('Unverified report claims herbal water cures chronic diabetes overnight without insulin')">Unverified medical claim</button>
           </div>
           <button type="submit" id="verifySubmitBtn" class="btn btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Check claim &rarr;
+            Verify Claim &rarr;
           </button>
         </div>
       </form>
@@ -175,7 +175,7 @@
           </div>
           <div class="scorecard-stat">
             <div class="val text-danger" id="scorecardSens">8%</div>
-            <div class="text-xs text-muted mt-1">Sensationalism / Hype</div>
+            <div class="text-xs text-muted mt-1">Sensationalism Index</div>
           </div>
           <div class="scorecard-stat">
             <div class="val text-secondary" id="scorecardSources">4</div>
@@ -188,7 +188,7 @@
       <div class="card p-6 mb-8" style="background: var(--bg-surface-1); border-color: var(--border-light);">
         <h3 class="heading-sm mb-4 flex items-center gap-2">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          Deconstructed Claim Evidence
+          Claim Breakdown &amp; Evidence
         </h3>
         <div id="claimsBreakdownContainer"></div>
       </div>
@@ -196,7 +196,7 @@
 
     <!-- Recent Queries -->
     <div>
-      <h3 class="heading-sm mb-4">Recent checks</h3>
+      <h3 class="heading-sm mb-4">Recent Verifications</h3>
       <div id="recentFactChecksList" class="flex flex-col gap-3">
         <!-- Injected dynamically -->
       </div>
@@ -271,7 +271,7 @@
       const btn = document.getElementById('verifySubmitBtn');
       const resultsArea = document.getElementById('resultsArea');
       btn.disabled = true;
-      btn.textContent = 'Analyzing Facts...';
+      btn.textContent = 'Verifying...';
 
       try {
         const res = await verifyClaim(query);
@@ -319,7 +319,7 @@
         showToast(`Verification failed: ${err.message}`, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Check claim →';
+        btn.textContent = 'Verify Claim →';
       }
     }
 
