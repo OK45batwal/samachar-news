@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (user) {
       authContainer.innerHTML = `
         <div class="flex items-center gap-2">
-          <a href="/profile.html" class="btn btn-secondary btn-sm flex items-center gap-2" style="padding: 5px 12px; border-radius: var(--radius-full); transition: all 0.2s var(--ease-spring);" title="My Profile & Settings">
+          <a href="/profile.html" class="btn btn-secondary btn-sm flex items-center gap-2" style="padding: 5px 12px; border-radius: var(--radius-full);" title="My Profile & Settings">
             <div style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#08090C;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 8px var(--accent-glow)">
               ${sanitize((user.full_name || user.username || 'U')[0].toUpperCase())}
             </div>
@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             globalSearchResults.innerHTML = articles.map(art => `
-              <a href="/article/${encodeURIComponent(art.id)}" style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'">
+              <a href="/article/${encodeURIComponent(art.id)}" style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'">
                 <div style="width:40px;height:40px;border-radius:6px;background:var(--bg-surface-3);overflow:hidden;flex-shrink:0;">
                   <img src="${safeUrl(art.image_url) || 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=120&q=80'" />
                 </div>
@@ -792,7 +792,6 @@ document.addEventListener('DOMContentLoaded', () => {
           color: var(--text-primary);
           box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
           cursor: pointer;
-          transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
         }
         .back-to-top-btn[hidden] {
           display: none;
@@ -800,7 +799,6 @@ document.addEventListener('DOMContentLoaded', () => {
         .back-to-top-btn:hover {
           border-color: var(--accent);
           color: var(--accent);
-          transform: translateY(-2px);
         }
         .back-to-top-btn:focus-visible {
           outline: 2px solid var(--accent);
@@ -824,8 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
 
     btn.addEventListener('click', () => {
-      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      window.scrollTo(0, 0);
     });
 
     const toggleVisibility = () => {

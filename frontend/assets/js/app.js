@@ -152,9 +152,7 @@ function showToast(message, type = 'info') {
     if (dismissed) return;
     dismissed = true;
     clearTimeout(autoDismissTimer);
-    toast.style.opacity = '0';
-    toast.style.transform = 'translate3d(0, 12px, 0) scale(0.96)';
-    setTimeout(() => toast.remove(), 300);
+    toast.remove();
   };
 
   closeBtn.addEventListener('click', dismissToast);
@@ -375,7 +373,6 @@ async function handleSaveBookmark(articleId, btnEl) {
   if (btnEl) {
     btnEl.classList.add('bookmarked');
     btnEl.style.color = 'var(--accent)';
-    setTimeout(() => { btnEl.classList.remove('bookmarked'); }, 400);
   }
 
   try {
@@ -421,7 +418,7 @@ function showLiveStoriesPill(count, onRefreshCallback) {
 
   _liveStoryPillEl.onclick = () => {
     hideLiveStoriesPill();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
     if (typeof onRefreshCallback === 'function') {
       onRefreshCallback();
     }
