@@ -312,7 +312,7 @@
           claimsEl.innerHTML = '<div class="text-xs text-muted">Primary assertion parsed and verified against source registry.</div>';
         }
 
-        resultsArea.scrollIntoView({ behavior: 'smooth' });
+        resultsArea.scrollIntoView();
         loadRecentFactChecks();
       } catch (err) {
         showToast(`Verification failed: ${err.message}`, 'error');
