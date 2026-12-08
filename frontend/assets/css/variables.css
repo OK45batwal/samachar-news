@@ -88,10 +88,10 @@
   --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
   --ease-cinematic: cubic-bezier(0.4, 0, 0.1, 1);
   
-  --transition-fast: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-smooth: 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 0.7s cubic-bezier(0.4, 0, 0.1, 1);
+  --transition-fast: 0s;
+  --transition-normal: 0s;
+  --transition-smooth: 0s;
+  --transition-slow: 0s;
 }
 
 /* Default & Obsidian Minimalist Dark Theme */
