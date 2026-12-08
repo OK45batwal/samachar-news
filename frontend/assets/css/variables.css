@@ -16,11 +16,11 @@
   --text-xl: 1.625rem;    /* 26px */
 
   /* Universal Truth & Alert Accents */
-  --accent: #9AD6B2;
-  --accent-hover: #B6E5C8;
-  --accent-glow: rgba(154, 214, 178, 0.10);
-  --accent-dim: rgba(154, 214, 178, 0.08);
-  --accent-border: rgba(154, 214, 178, 0.35);
+  --accent: #2A9D7C;
+  --accent-hover: #36B38F;
+  --accent-glow: transparent;
+  --accent-dim: rgba(42, 157, 124, 0.08);
+  --accent-border: rgba(42, 157, 124, 0.34);
 
   --corroborated: #9BC1DB;
   --corroborated-dim: rgba(155, 193, 219, 0.08);
@@ -37,7 +37,7 @@
   --chan-world-dim: transparent;
   --chan-india: #D9B36A;
   --chan-india-dim: transparent;
-  --chan-markets: #9AD6B2;
+  --chan-markets: #2A9D7C;
   --chan-markets-dim: transparent;
   --chan-science: #C0B3DB;
   --chan-science-dim: transparent;
@@ -84,7 +84,7 @@
   /* Calibrated Motion Physics & Easing Tokens */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring-snappy: cubic-bezier(0.2, 0.9, 0.2, 1);
-  --ease-bounce-soft: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-bounce-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
   --ease-cinematic: cubic-bezier(0.4, 0, 0.1, 1);
   
@@ -143,11 +143,11 @@
   --border-light: rgba(21, 21, 20, 0.24);
   --border-subtle: rgba(21, 21, 20, 0.06);
 
-  --accent: #2E6B4A;
-  --accent-hover: #24573C;
-  --accent-glow: rgba(46, 107, 74, 0.10);
-  --accent-dim: rgba(46, 107, 74, 0.06);
-  --accent-border: rgba(46, 107, 74, 0.28);
+  --accent: #0E6B52;
+  --accent-hover: #0A5440;
+  --accent-glow: transparent;
+  --accent-dim: rgba(14, 107, 82, 0.07);
+  --accent-border: rgba(14, 107, 82, 0.30);
 
   --corroborated: #1E5F8A;
   --corroborated-dim: rgba(30, 95, 138, 0.08);
@@ -160,7 +160,7 @@
   --chan-tech: #1E5F8A;
   --chan-world: #1E5F8A;
   --chan-india: #855500;
-  --chan-markets: #2E6B4A;
+  --chan-markets: #0E6B52;
   --chan-science: #5B4B8A;
   --chan-health: #9E3B5C;
   --chan-sports: #855500;
