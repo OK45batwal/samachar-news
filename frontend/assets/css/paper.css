@@ -929,97 +929,6 @@ img {
   }
 }
 
-/* =========================================================
-   Landing Page Dynamic Aesthetics & Animation Suite
-   ========================================================= */
-
-/* Hero Container */
-.landing-hero-wrapper {
-  position: relative;
-  overflow: hidden;
-  padding: 84px 0 60px;
-  background: var(--bg-base);
-}
-
-.landing-hero-grid-overlay {
-  display: none;
-}
-
-/* Dynamic Live Wire Marquee Ticker */
-.landing-ticker-bar {
-  background: var(--bg-surface-1);
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
-  position: relative;
-  height: 38px;
-  width: 100%;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-}
-
-.landing-ticker-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--bg-surface-2);
-  border-right: 1px solid var(--border);
-  padding: 0 16px;
-  height: 100%;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--accent);
-  white-space: nowrap;
-  z-index: 2;
-  letter-spacing: 0.5px;
-  flex-shrink: 0;
-}
-
-.landing-ticker-track {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  white-space: nowrap;
-  animation: landingTickerScroll 45s linear infinite;
-  padding-left: 20px;
-  min-width: 0;
-  flex: 1;
-}
-
-.landing-ticker-track:hover {
-  animation-play-state: paused;
-}
-
-@keyframes landingTickerScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.landing-ticker-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-
-.landing-ticker-item:hover {
-  color: var(--text-primary);
-}
-
-.landing-ticker-badge {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-dim);
-  border: 1px solid var(--accent-border);
-  padding: 1px 6px;
-  border-radius: 4px;
-}
-
 /* Editorial Status Pill */
 .status-pill-pulse {
   display: inline-flex;
@@ -2972,13 +2881,13 @@ a { color: inherit; }
 
 /* ---------- Ticker ---------- */
 
-.ticker-bar, .landing-ticker-bar {
+.ticker-bar {
   height: 34px;
   background: var(--bg-base);
   border-top: var(--rule);
   border-bottom: var(--rule);
 }
-.ticker-label, .landing-ticker-label {
+.ticker-label {
   background: var(--bg-base);
   color: var(--text-muted);
   border-right: var(--rule);
@@ -2991,16 +2900,15 @@ a { color: inherit; }
   margin-left: 0;
   gap: 0;
 }
-.ticker-label svg, .landing-ticker-label .radar-sweep-icon { display: none; }
-.ticker-item, .landing-ticker-item {
+.ticker-label svg { display: none; }
+.ticker-item {
   font-family: var(--font-sans);
   font-size: 12px;
   letter-spacing: 0.01em;
   color: var(--text-secondary);
 }
-.ticker-item a, .landing-ticker-item { color: var(--text-secondary); }
-.ticker-item a:hover, .landing-ticker-item:hover { color: var(--text-primary); }
-.landing-ticker-badge { color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; }
+.ticker-item a { color: var(--text-secondary); }
+.ticker-item a:hover { color: var(--text-primary); }
 .radar-sweep-icon { display: none; }
 
 /* ---------- Buttons ---------- */
@@ -3520,16 +3428,8 @@ a { color: inherit; }
 .claim-card:hover { background: transparent; border-color: var(--border); }
 .article-body-text a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- Landing ---------- */
+/* ---------- Legacy Landing Components ---------- */
 
-.landing-hero-wrapper {
-  background: var(--bg-base);
-  padding: 96px 0 72px;
-  min-height: 0;
-}
-.landing-hero-wrapper::before,
-.landing-hero-wrapper::after,
-.landing-hero-grid-overlay { display: none !important; }
 .status-pill-pulse {
   background: transparent;
   border: var(--rule);
@@ -3539,22 +3439,6 @@ a { color: inherit; }
 }
 .status-pill-pulse span { color: var(--text-muted) !important; font-weight: 500 !important; letter-spacing: 0.08em !important; }
 .status-pill-pulse .radar-sweep-icon { display: none; }
-.landing-hero-wrapper .heading-hero {
-  font-family: var(--font-editorial);
-  font-weight: 400;
-  font-size: clamp(46px, 7.2vw, 96px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-}
-.landing-hero-wrapper .heading-hero .text-shimmer {
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-  color: var(--text-secondary);
-  -webkit-text-fill-color: currentColor;
-  animation: none;
-}
-.landing-hero-wrapper p { font-family: var(--font-editorial); }
 .hero-workbench-card {
   background: transparent !important;
   border: var(--rule) !important;
@@ -3601,13 +3485,7 @@ a { color: inherit; }
 .live-preview-grid .card-img-wrapper { display: none; }
 .pillar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 
-/* ---------- Landing / front page split ---------- */
-.landing-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 56px;
-  align-items: start;
-}
+/* ---------- Front page split ---------- */
 .newsroom-index { border-top: var(--rule); }
 .newsroom-index a {
   display: flex;
@@ -3645,14 +3523,6 @@ a { color: inherit; }
   color: var(--text-muted);
 }
 .front-page-date { font-family: var(--font-editorial); font-size: 13px; color: var(--text-muted); }
-
-/* Landing header keeps a single primary action. */
-.page-landing #headerAuth .btn-primary { display: none; }
-.landing-cta {
-  background: var(--bg-base) !important;
-  border-top: var(--rule);
-}
-.landing-cta .btn { border-radius: var(--radius-xs) !important; box-shadow: none !important; }
 
 /* ---------- Misc UI ---------- */
 
@@ -3736,7 +3606,6 @@ a { color: inherit; }
   .bento-hero { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .bento-main { min-width: 0; }
   .bento-main-img { height: 300px; }
-  .landing-split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .bento-side-card:first-child { border-top: var(--rule); padding-top: 18px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
@@ -3774,8 +3643,6 @@ a { color: inherit; }
   .bento-hero { padding: 20px 0 28px; gap: 24px; margin-bottom: 28px; }
   .bento-main-img { height: 220px; }
   .bento-main-content .heading-lg { font-size: 26px; line-height: 1.12; }
-  .landing-hero-wrapper { padding: 64px 0 48px; }
-  .landing-hero-wrapper .heading-hero { font-size: 44px; }
   .footer-grid { grid-template-columns: 1fr; gap: 26px; }
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
   .counter-box { border-left: 0; border-top: var(--rule); padding: 16px 0 0; }
