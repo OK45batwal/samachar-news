@@ -1,7 +1,64 @@
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
+/**
+ * Vite plugin that preserves the local CSS cascade order in built HTML:
+ * external stylesheets -> variables -> paper -> main/landing -> inline <style>.
+ */
+function preserveCssCascadeOrder() {
+  const rank = (tag) => {
+    if (/href=["']https?:\/\//i.test(tag)) return 0;
+    if (/variables[-.]/i.test(tag)) return 1;
+    if (/paper[-.]/i.test(tag)) return 2;
+    if (/(?:main|landing)[-.]/i.test(tag)) return 3;
+    return 4;
+  };
+
+  return {
+    name: 'preserve-css-cascade-order',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+        if (!headMatch) return html;
+
+        const headOpenEnd = headMatch.index + headMatch[0].indexOf('>') + 1;
+        const headCloseStart = headMatch.index + headMatch[0].lastIndexOf('</head>');
+        const headContent = html.slice(headOpenEnd, headCloseStart);
+
+        const linkRegex = /[ \t]*<link\b[^>]*rel=["']stylesheet["'][^>]*>[ \t]*\r?\n?/gi;
+        const links = [];
+        const withoutLinks = headContent.replace(linkRegex, (match) => {
+          links.push(match.trim());
+          return '';
+        });
+
+        if (links.length === 0) return html;
+
+        links.sort((a, b) => rank(a) - rank(b));
+        const sortedLinksBlock = links.map((l) => `  ${l}`).join('\n');
+
+        const styleIdx = withoutLinks.search(/[ \t]*<style\b/i);
+        let newHeadContent;
+        if (styleIdx !== -1) {
+          newHeadContent =
+            withoutLinks.slice(0, styleIdx) +
+            sortedLinksBlock +
+            '\n' +
+            withoutLinks.slice(styleIdx);
+        } else {
+          const trimmedEnd = withoutLinks.replace(/\s*$/, '');
+          newHeadContent = `${trimmedEnd}\n${sortedLinksBlock}\n`;
+        }
+
+        return html.slice(0, headOpenEnd) + newHeadContent + html.slice(headCloseStart);
+      },
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [preserveCssCascadeOrder()],
   root: 'frontend',
   publicDir: false,
   server: {
