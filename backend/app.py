@@ -122,6 +122,9 @@ async def security_headers_middleware(request: Request, call_next):
             response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=120"
         elif request.url.path == "/api/stats":
             response.headers["Cache-Control"] = "public, max-age=300"
+    content_type = response.headers.get("content-type", "")
+    if "text/html" in content_type.lower() and "cache-control" not in response.headers:
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
     if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response

@@ -57,8 +57,28 @@ function preserveCssCascadeOrder() {
   };
 }
 
+/**
+ * Vite plugin that appends a per-build cache-busting query param to /assets/js/*
+ * script URLs in built HTML so browsers and CDNs fetch fresh JS on every deploy.
+ */
+function bustJsAssetCache() {
+  const buildId = Date.now().toString(36);
+  return {
+    name: 'bust-js-asset-cache',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return html.replace(
+          /\/assets\/js\/([^"?]+)(\?v=[^"]*)?/g,
+          `/assets/js/$1?v=${buildId}`,
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [preserveCssCascadeOrder()],
+  plugins: [preserveCssCascadeOrder(), bustJsAssetCache()],
   root: 'frontend',
   publicDir: false,
   server: {
